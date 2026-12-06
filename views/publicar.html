@@ -150,10 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const bar = document.getElementById('share-bar');
     const progress = document.getElementById('share-progress');
     const status = document.getElementById('share-status');
-    const shareLabel = document.getElementById('share-label');
     document.getElementById('share-open').addEventListener('click', () => {
         const index = Math.min(shares, shareTexts.length - 1);
-        window.open(`https://wa.me/?text=${encodeURIComponent(shareTexts[index])}`, '_blank', 'noopener');
+        // wa.me adds type=custom_url when the text contains a link and WhatsApp then shows only the URL.
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareTexts[index])}`, '_blank', 'noopener');
         if (shares >= 2) return;
         shares += 1;
         const percent = shares === 1 ? 50 : 100;
@@ -161,11 +161,9 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(() => { bar.style.width = `${percent}%`; });
         if (shares === 1) {
             status.textContent = 'Mitad lista. Falta el segundo mensaje.';
-            shareLabel.textContent = 'Compartir mensaje 2';
             return;
         }
         status.textContent = 'Listo para confirmar.';
-        shareLabel.textContent = 'Mensajes listos';
         document.getElementById('ready-wrap').hidden = false;
     });
 });
