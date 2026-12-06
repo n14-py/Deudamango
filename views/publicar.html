@@ -47,7 +47,7 @@
                     <span class="small text-muted">Obligatorio. No se publica.</span>
                 </div>
                 <div class="form-group">
-                    <label for="mangoAlias">Tu alias </label>
+                    <label for="mangoAlias">Tu alias</label>
                     <input class="form-control" id="mangoAlias" name="mangoAlias" maxlength="40" value="<%= form.mangoAlias || '' %>" autocomplete="off">
                     <span class="small text-muted">Miles de personas van a ver tu alias y van a poder donarte.</span>
                 </div>
@@ -55,8 +55,8 @@
             </section>
 
             <section id="step-2" hidden>
-                <h2 style="font-size:1.2rem;">Aporte Unico</h2>
-                <p class="text-muted">Elegí un monto y subí el comprobante de la transferencia.</p>
+                <h2 style="font-size:1.2rem;">Aporte único</h2>
+                <p class="text-muted">Elegí un monto y subí el comprobante. No paga tu deuda: es para pedir tu lugar en la fila.</p>
                 <input type="hidden" name="enrollmentAmount" id="enrollmentAmount" value="<%= form.enrollmentAmount || '' %>">
                 <div class="enrollment-presets">
                     <% enrollmentChoices.forEach(function (amount) { %>
@@ -82,15 +82,13 @@
             </section>
 
             <section id="step-3" hidden>
-                <h2 style="font-size:1.2rem;">Paso 3 Compartí con 5 Contactos o 5 grupos de Whatsapp</h2>
-                <p class="text-muted">Abrí WhatsApp, enviá el mensaje y volvé a esta pantalla. Ahí se completa tu lugar.</p>
-                <button type="button" class="btn btn-whatsapp btn-block" id="share-open"><i class="fab fa-whatsapp"></i> Compartir por WhatsApp</button>
-                <div id="share-wait" hidden>
-                    <p class="small text-muted" id="share-status">Registrando tu lugar…</p>
-                    <div class="share-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="share-progress">
-                        <div id="share-bar"></div>
-                    </div>
+                <h2 style="font-size:1.2rem;">Compartí con 5 contactos o 5 grupos</h2>
+                <p class="text-muted">Tocá dos veces. Cada toque abre un mensaje distinto para reenviar. El primero llena la mitad y el segundo desbloquea Listo.</p>
+                <p class="small text-muted" id="share-status">Todavía no compartiste.</p>
+                <div class="share-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="share-progress">
+                    <div id="share-bar"></div>
                 </div>
+                <button type="button" class="btn btn-whatsapp btn-block" id="share-open"><i class="fab fa-whatsapp"></i> <span id="share-label">Compartir mensaje 1</span></button>
                 <div id="ready-wrap" hidden>
                     <button class="btn btn-primary btn-block" type="submit" id="ready-button">Listo</button>
                 </div>
@@ -105,7 +103,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const steps = [document.getElementById('step-1'), document.getElementById('step-2'), document.getElementById('step-3')];
     const label = document.getElementById('step-label');
     const errorBox = document.getElementById('step-error');
-    const shareUrl = <%- JSON.stringify(whatsappUrl) %>;
+    const shareBase = <%- JSON.stringify(String(baseUrl || '').replace(/\/$/, '') + '/') %>;
+    const shareTexts = [
+        `💙 ¿Tenés una deuda en Mango? ¡La comunidad puede ayudarte!\n\nSumate a Deuda Mango y conocé cómo funciona nuestra cadena solidaria.\n\n🌐 ${shareBase}`,
+        `🚀 ¿Tenés una deuda en Mango? ¡Esto te puede interesar!\n\nEn Deuda Mango nos unimos para ayudarnos a pagar nuestras deudas. La comunidad colabora con vos y, si recibís el reintegro promocional del 50% de Mango, ese dinero ayuda a la siguiente persona.\n\n💚 ¡Una cadena de ayuda que sigue creciendo!\n\n👉 Entrá ahora: ${shareBase}`
+    ];
     const say = (message) => {
         errorBox.hidden = !message;
         errorBox.textContent = message || '';
@@ -144,36 +146,28 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('back-1').addEventListener('click', () => show(0));
     document.getElementById('back-2').addEventListener('click', () => show(1));
 
-    let opened = false;
-    let away = false;
-    let started = false;
-    const begin = () => {
-        if (started) return;
-        started = true;
-        const wait = document.getElementById('share-wait');
-        const bar = document.getElementById('share-bar');
-        const progress = document.getElementById('share-progress');
-        wait.hidden = false;
-        requestAnimationFrame(() => { bar.style.width = '100%'; });
-        const finish = () => {
-            progress.setAttribute('aria-valuenow', '100');
-            document.getElementById('share-status').textContent = 'Listo para confirmar.';
-            document.getElementById('ready-wrap').hidden = false;
-        };
-        bar.addEventListener('transitionend', finish, { once: true });
-        setTimeout(finish, 2800);
-    };
+    let shares = 0;
+    const bar = document.getElementById('share-bar');
+    const progress = document.getElementById('share-progress');
+    const status = document.getElementById('share-status');
+    const shareLabel = document.getElementById('share-label');
     document.getElementById('share-open').addEventListener('click', () => {
-        opened = true;
-        window.open(shareUrl, '_blank', 'noopener');
+        const index = Math.min(shares, shareTexts.length - 1);
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareTexts[index])}`, '_blank', 'noopener');
+        if (shares >= 2) return;
+        shares += 1;
+        const percent = shares === 1 ? 50 : 100;
+        progress.setAttribute('aria-valuenow', String(percent));
+        requestAnimationFrame(() => { bar.style.width = `${percent}%`; });
+        if (shares === 1) {
+            status.textContent = 'Mitad lista. Falta el segundo mensaje.';
+            shareLabel.textContent = 'Compartir mensaje 2';
+            return;
+        }
+        status.textContent = 'Listo para confirmar.';
+        shareLabel.textContent = 'Mensajes listos';
+        document.getElementById('ready-wrap').hidden = false;
     });
-    window.addEventListener('blur', () => { if (opened) away = true; });
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden && opened) away = true;
-        if (document.visibilityState === 'visible' && away) begin();
-    });
-    window.addEventListener('focus', () => { if (away) begin(); });
-    window.addEventListener('pageshow', () => { if (away) begin(); });
 });
 </script>
 </body>

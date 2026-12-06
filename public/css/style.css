@@ -1483,7 +1483,7 @@ body.auth-page main.container {
 .enrollment-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .8rem 0 1rem; }
 .enrollment-presets .btn { width: 100%; }
 .share-progress { height: 14px; background: var(--primary-color-light); border-radius: 99px; overflow: hidden; margin: .4rem 0 1rem; }
-.share-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #FFC14D 0%, #E07B00 100%); transition: width 2.4s linear; }
+.share-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #FFC14D 0%, #E07B00 100%); transition: width .7s ease; }
 .mobile-sticky-cta { display: none; }
 .goal-banner { background: #e8f6ec; color: #1e6b32; border-radius: 12px; padding: .8rem 1rem; font-weight: 600; }
 .section-title { font-size: 1.45rem; font-weight: 700; margin: 2rem 0 1rem; }
