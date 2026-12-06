@@ -90,6 +90,10 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     assert.match(publicar, /10\.000/);
     assert.match(publicar, /He leído los/);
     assert.match(publicar, /50%/);
+    assert.match(publicar, /cadena solidaria/);
+    assert.match(publicar, /reintegro promocional/);
+    assert.match(publicar, /Compartir mensaje 1/);
+    assert.match(publicar, /el segundo desbloquea/);
     assert.doesNotMatch(publicar, /Antes de pedir un lugar/);
 
     async function sendRequest({ name, debt, alias, phone }) {
