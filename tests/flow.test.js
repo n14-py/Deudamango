@@ -148,6 +148,8 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     assert.match(receipt, /fila número 2/);
     assert.match(receipt, /cientos de personas/);
     assert.match(receipt, /aprobamos tu solicitud/);
+    assert.match(receipt, /unite al grupo/);
+    assert.match(receipt, /chat\.whatsapp\.com\/BUeluNV7dwgHXd00qMSug3/);
     const hidden = await text(await fetch(`${base}/`));
     assert.doesNotMatch(hidden, /Juan Pérez/);
     assert.doesNotMatch(hidden, /0981999888/);
