@@ -10,12 +10,12 @@ Los datos van a la base `deudamango` (o `MONGODB_DB_NAME`). Aunque `MONGODB_URI`
 
 1. El inicio muestra a la persona en turno: número, nombre, meta, avance, alias de Mango e imagen de referencia.
 2. Un aporte puede ser de Gs. 1.000, 2.000, 5.000, 10.000 o un monto propio. Se transfiere a ese alias y se sube el comprobante. Suma a la meta cuando el administrador lo confirma.
-3. “Quiero publicar mi deuda” explica las condiciones, pide nombre, monto, alias y captura, y el aporte de inscripción (Gs. 2.000 al inicio) con su comprobante. La inscripción se guarda aparte de las donaciones.
-4. La solicitud queda pendiente. Si se aprueba, entra al final de la fila con un número.
+3. “Publicar mi deuda” son tres pasos: datos (nombre, monto, captura, WhatsApp y alias), un aporte de Gs. 2.000, 5.000 o 10.000 con su comprobante, y compartir el mensaje con 5 amigos o 5 grupos. La inscripción se guarda aparte de las donaciones.
+4. Al terminar ves tu número de fila. La solicitud queda pendiente: si se aprueba, ese número aparece en la lista.
 5. Al alcanzar la meta, el administrador registra la cancelación, el pago y el reintegro que realmente llegó. Mango no se da por garantizado.
 6. El 50% de ese reintegro verificado pasa a la siguiente persona. El otro 50% queda en el fondo solidario.
 7. El historial público muestra metas, aportes, cancelaciones y reintegros, sin comprobantes ni teléfonos.
-8. El botón de WhatsApp abre un mensaje listo para reenviar a cinco contactos. El envío lo hace la persona.
+8. El envío por WhatsApp está en el último paso de publicar la deuda. La persona lo manda ella.
 
 ## Panel
 

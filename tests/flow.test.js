@@ -80,13 +80,17 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
 
     const homeEmpty = await text(await fetch(`${base}/`));
     assert.match(homeEmpty, /Todavía no hay una persona en turno/);
-    assert.match(homeEmpty, /wa\.me/);
-    assert.match(homeEmpty, /5%20contactos/);
+    assert.match(homeEmpty, /Publicar mi deuda/);
+    assert.doesNotMatch(homeEmpty, /wa\.me/);
 
     const publicar = await text(await fetch(`${base}/publicar`));
     assert.match(publicar, /comunidad\.mango/);
     assert.match(publicar, /2\.000/);
-    assert.match(publicar, /Antes de pedir un lugar/);
+    assert.match(publicar, /5\.000/);
+    assert.match(publicar, /10\.000/);
+    assert.match(publicar, /He leído los/);
+    assert.match(publicar, /50%/);
+    assert.doesNotMatch(publicar, /Antes de pedir un lugar/);
 
     async function sendRequest({ name, debt, alias, phone }) {
         const form = new FormData();
@@ -95,6 +99,7 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
         form.set('debtAmount', debt);
         form.set('mangoAlias', alias);
         form.set('contactPhone', phone);
+        form.set('enrollmentAmount', '2000');
         form.set('reference', image('deuda.png'));
         form.set('enrollmentProof', image('inscripcion.png'));
         return fetch(`${base}/publicar`, { method: 'POST', body: form, redirect: 'manual' });
@@ -132,27 +137,35 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
         name: 'Juan Pérez', debt: '6000', alias: 'juan.mango', phone: '0981999888'
     });
     assert.equal(juanResponse.status, 302);
+    const visitor = jar();
+    visitor.absorb(juanResponse);
+    const receipt = await text(await fetch(`${base}/publicar/recibida`, { headers: { cookie: visitor.header() } }));
+    assert.match(receipt, /fila número 2/);
+    assert.match(receipt, /cientos de personas/);
+    assert.match(receipt, /aprobamos tu solicitud/);
     const hidden = await text(await fetch(`${base}/`));
     assert.doesNotMatch(hidden, /Juan Pérez/);
     assert.doesNotMatch(hidden, /0981999888/);
 
     const juan = await Beneficiary.findOne({ mangoAlias: 'juan.mango' });
     assert.equal(juan.status, 'pending');
-    assert.equal(juan.queueNumber, undefined);
+    assert.equal(juan.queueNumber, 2);
     const approve = await fetch(`${base}/admin/solicitudes/${juan._id}/aprobar`, {
         method: 'POST', redirect: 'manual', headers: { cookie: cookies.header() }
     });
     assert.equal(approve.status, 302);
     const juanApproved = await Beneficiary.findById(juan._id);
     assert.equal(juanApproved.status, 'active');
-    assert.equal(juanApproved.queueNumber, 1);
+    assert.equal(juanApproved.queueNumber, 2);
     assert.equal(juanApproved.donationsRaised, 0);
     assert.equal((await Enrollment.findOne({ beneficiaryId: juan._id })).amount, 2000);
     assert.equal((await Enrollment.findOne({ beneficiaryId: juan._id })).status, 'Aprobado');
 
     const visible = await text(await fetch(`${base}/`));
     assert.match(visible, /Juan Pérez/);
-    assert.match(visible, /#001/);
+    assert.match(visible, /#002/);
+    assert.match(visible, /Publicar mi deuda/);
+    assert.doesNotMatch(visible, /wa\.me/);
     assert.match(visible, /juan\.mango/);
     assert.match(visible, /\/referencia\//);
     assert.doesNotMatch(visible, /0981999888/);
@@ -216,7 +229,7 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     assert.equal(approveAna.status, 302);
     const anaWaiting = await Beneficiary.findById(ana._id);
     assert.equal(anaWaiting.status, 'waiting');
-    assert.equal(anaWaiting.queueNumber, 2);
+    assert.equal(anaWaiting.queueNumber, 3);
     assert.equal((await Beneficiary.findById(juan._id)).status, 'active');
 
     const cancel = await fetch(`${base}/admin/cancelaciones`, {

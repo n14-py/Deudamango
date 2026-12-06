@@ -9,7 +9,7 @@
 <main>
     <section class="hero-landing">
         <h1 class="hero-title">Una deuda a la vez</h1>
-        <p class="hero-subtitle">Deuda Mango junta aportes voluntarios para quien está primero en la fila. No hace falta registrarse.</p>
+        <p class="hero-subtitle">Una persona por vez. Colaborá con quien está primero o publicá tu deuda para entrar a la fila.</p>
         <div class="hero-buttons">
             <a href="/colaborar" class="btn btn-hero btn-hero-primary">Colaborar</a>
             <a href="/publicar" class="btn btn-hero btn-hero-outline">Quiero publicar mi deuda</a>
@@ -37,7 +37,7 @@
                     <div class="anuncio-info-card">
                         <span class="queue-pill">#<%= formatQueue(active.queueNumber) %></span>
                         <h1 style="margin:.6rem 0 .2rem;"><%= active.displayName %></h1>
-                        <p class="text-muted">Persona en turno. Los aportes confirmados se destinan a cancelar esta deuda.</p>
+                        <p class="text-muted">Está primera en la fila. Lo que se confirma se usa para cancelar su deuda.</p>
                         <% if (progress.reached) { %>
                             <div class="goal-banner mb-3">La meta ya se alcanzó. Falta que la administración registre la cancelación.</div>
                         <% } %>
@@ -62,7 +62,7 @@
                         </div>
                         <div class="campaign-actions">
                             <a href="/colaborar" class="btn btn-primary btn-donate">Colaborar</a>
-                            <a href="<%= whatsappUrl %>" target="_blank" rel="noopener" class="btn btn-whatsapp">Invitar a 5 contactos</a>
+                            <a href="/publicar" class="btn btn-secondary">Publicar mi deuda</a>
                         </div>
                     </div>
                 </aside>
@@ -76,7 +76,7 @@
             <article class="feature-card" data-aos="fade-up">
                 <i class="fas fa-user-clock"></i>
                 <h3>Una persona</h3>
-                <p class="text-muted">Se colabora con quien está #001 en la fila, hasta completar su meta.</p>
+                <p class="text-muted">Se ayuda a quien está primero, hasta completar su deuda.</p>
             </article>
             <article class="feature-card" data-aos="fade-up" data-aos-delay="50">
                 <i class="fas fa-receipt"></i>
@@ -85,8 +85,8 @@
             </article>
             <article class="feature-card" data-aos="fade-up" data-aos-delay="100">
                 <i class="fas fa-scale-balanced"></i>
-                <h3>50% verificado</h3>
-                <p class="text-muted">Si hay reintegro y se confirma a mano, la mitad pasa a la siguiente persona.</p>
+                <h3>50% del reintegro</h3>
+                <p class="text-muted">Cuando esa persona paga y Mango reintegra, la mitad se dona a la siguiente.</p>
             </article>
             <article class="feature-card" data-aos="fade-up" data-aos-delay="150">
                 <i class="fas fa-eye"></i>
@@ -115,7 +115,7 @@
 <% if (active) { %>
 <div class="mobile-sticky-cta">
     <a href="/colaborar" class="btn btn-primary">Colaborar</a>
-    <a href="<%= whatsappUrl %>" target="_blank" rel="noopener" class="btn btn-whatsapp">Compartir</a>
+    <a href="/publicar" class="btn btn-secondary">Publicar mi deuda</a>
 </div>
 <% } %>
 <%- include('partials/footer.html') %>

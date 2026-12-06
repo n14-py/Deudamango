@@ -36,6 +36,7 @@ const MIN_MONEY = 1000;
 const MAX_DEBT = 1000000000;
 const MAX_DONATION = 100000000;
 const PRESET_AMOUNTS = [1000, 2000, 5000, 10000];
+const ENROLLMENT_CHOICES = [2000, 5000, 10000];
 
 const FUND_LABELS = {
     inscripcion: 'Inscripción',
@@ -144,26 +145,21 @@ function escapeHtml(value) {
     }[ch]));
 }
 
-function buildShareMessage(beneficiary, baseUrl) {
-    const intro = beneficiary
-        ? `Ahora está primera la persona #${formatQueue(beneficiary.queueNumber)} (${firstName(beneficiary.displayName)}). La meta es ${formatGs(beneficiary.debtAmount)}.`
-        : 'Entrá para ver quién está primero en la lista.';
+function buildShareMessage(baseUrl) {
     return [
         '🥭 Deuda Mango',
         '',
-        'Estamos ayudando, de a una persona, a cancelar deudas entre todos.',
-        intro,
+        'Es una fila: se ayuda a una persona hasta que completa su deuda.',
+        'Cuando Mango reintegra, el 50% de ese reintegro se dona para que más personas paguen la suya.',
         '',
-        'Podés colaborar desde Gs. 1.000. No hace falta crear una cuenta.',
-        '',
-        'Si te cierra la idea, reenviá este mensaje a 5 contactos.',
+        'Si te cierra, reenviá este mensaje a 5 amigos o a 5 grupos de WhatsApp.',
         '',
         baseUrl
     ].join('\n');
 }
 
-function whatsappLink(beneficiary, baseUrl) {
-    return `https://wa.me/?text=${encodeURIComponent(buildShareMessage(beneficiary, baseUrl))}`;
+function whatsappLink(baseUrl) {
+    return `https://wa.me/?text=${encodeURIComponent(buildShareMessage(baseUrl))}`;
 }
 
 function requestBaseUrl(req) {
@@ -784,6 +780,7 @@ app.use((req, res, next) => {
     res.locals.fileLink = fileLink;
     res.locals.fundLabels = FUND_LABELS;
     res.locals.presets = PRESET_AMOUNTS;
+    res.locals.enrollmentChoices = ENROLLMENT_CHOICES;
     res.locals.whatsappUrl = '#';
     res.locals.activeBeneficiary = null;
     res.locals.shareImage = '';
@@ -804,7 +801,7 @@ app.use(async (req, res, next) => {
         res.locals.activeBeneficiary = active;
         const base = requestBaseUrl(req);
         res.locals.baseUrl = base;
-        res.locals.whatsappUrl = whatsappLink(active, base);
+        res.locals.whatsappUrl = whatsappLink(base);
         if (active?.referenceImagePublic && active.referenceImageUrl) {
             res.locals.shareImage = `${base}/referencia/${active._id}`;
         }
@@ -913,9 +910,8 @@ app.post('/publicar', formLimiter, (req, res, next) => {
     });
 }, async (req, res, next) => {
     try {
-        const fee = res.locals.siteConfig.enrollmentFee || 2000;
         if (req.body.dm_extra) throw expose('No se pudo enviar la solicitud.');
-        if (req.body.acepto !== 'si') throw expose('Tenés que aceptar las condiciones antes de enviar la solicitud.');
+        if (req.body.acepto !== 'si') throw expose('Tenés que marcar que leíste los términos y condiciones.');
         const displayName = cleanText(req.body.displayName, 80);
         if (displayName.length < 3) throw expose('Escribí tu nombre, entre 3 y 80 caracteres.');
         const debtAmount = parseGs(req.body.debtAmount);
@@ -925,11 +921,14 @@ app.post('/publicar', formLimiter, (req, res, next) => {
         const mangoAlias = cleanAlias(req.body.mangoAlias);
         if (!mangoAlias) throw expose('El alias de Mango tiene que tener entre 3 y 40 caracteres.');
         const contactPhone = cleanPhone(req.body.contactPhone);
-        if (contactPhone === null) throw expose('El teléfono de contacto no es válido. Podés dejarlo vacío.');
+        if (contactPhone === null) throw expose('El WhatsApp no es válido.');
+        if (!contactPhone) throw expose('El WhatsApp es obligatorio y no se publica.');
+        const fee = parseGs(req.body.enrollmentAmount);
+        if (!ENROLLMENT_CHOICES.includes(fee)) throw expose('Elegí un aporte de Gs. 2.000, 5.000 o 10.000.');
         const reference = req.files?.reference?.[0];
         const enrollmentProof = req.files?.enrollmentProof?.[0];
         if (!reference) throw expose('Subí la captura de tu deuda.');
-        if (!enrollmentProof) throw expose('Subí el comprobante del aporte de inscripción.');
+        if (!enrollmentProof) throw expose('Subí el comprobante de la transferencia.');
 
         const duplicate = await Beneficiary.findOne({
             mangoAlias: new RegExp(`^${escapeRegex(mangoAlias)}$`, 'i'),
@@ -937,14 +936,16 @@ app.post('/publicar', formLimiter, (req, res, next) => {
         });
         if (duplicate) throw expose('Ya hay una solicitud en curso con ese alias de Mango.');
 
+        const queueNumber = await nextQueueNumber();
         const person = await Beneficiary.create({
             displayName,
             debtAmount,
             mangoAlias,
-            contactPhone: contactPhone || '',
+            contactPhone,
             referenceImageUrl: storedFile(reference),
             referenceImagePublic: true,
-            status: 'pending'
+            status: 'pending',
+            queueNumber
         });
         await Enrollment.create({
             beneficiaryId: person._id,
@@ -952,9 +953,10 @@ app.post('/publicar', formLimiter, (req, res, next) => {
             proofImageUrl: storedFile(enrollmentProof),
             status: 'Pendiente'
         });
+        req.session.pendingReceipt = { queueNumber, displayName };
         await sendAdminNotificationEmail({
             subject: 'Nueva solicitud de deuda',
-            message: `<strong>${escapeHtml(displayName)}</strong> pidió un lugar en la fila por <strong>${escapeHtml(formatGs(debtAmount))}</strong>. La inscripción declarada es de ${escapeHtml(formatGs(fee))} y no se publica sola.`,
+            message: `<strong>${escapeHtml(displayName)}</strong> pidió el lugar #${formatQueue(queueNumber)} por <strong>${escapeHtml(formatGs(debtAmount))}</strong>. El aporte elegido es de ${escapeHtml(formatGs(fee))} y no se publica solo.`,
             actionUrl: `${requestBaseUrl(req)}/admin/solicitudes`
         });
         res.redirect('/publicar/recibida');
@@ -971,7 +973,8 @@ app.post('/publicar', formLimiter, (req, res, next) => {
 });
 
 app.get('/publicar/recibida', (req, res) => {
-    res.render('solicitud-recibida', { title: 'Solicitud recibida' });
+    const receipt = req.session.pendingReceipt || null;
+    res.render('solicitud-recibida', { title: 'Ya estás en la fila', receipt });
 });
 
 app.get('/colaborar', (req, res) => {
@@ -1118,7 +1121,7 @@ app.post('/admin/solicitudes/:id/aprobar', requireAdmin, async (req, res, next) 
             if (!person || person.status !== 'pending') throw expose('Esa solicitud ya no está pendiente.');
             const enrollment = await bind(Enrollment.findOne({ beneficiaryId: person._id }), session);
             if (!enrollment) throw expose('Falta el comprobante de inscripción.');
-            person.queueNumber = await nextQueueNumber(session);
+            if (!person.queueNumber) person.queueNumber = await nextQueueNumber(session);
             person.status = 'waiting';
             person.approvedAt = new Date();
             enrollment.status = 'Aprobado';
