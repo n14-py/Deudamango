@@ -23,10 +23,6 @@
 
             <section id="step-1">
                 <p>Deuda Mango es una fila. Cada vez que una persona completa su deuda, la paga. Cuando Mango le reintegra, el 50% de ese reintegro se dona para que más personas paguen la suya.</p>
-                <div class="form-group check-line">
-                    <input type="checkbox" id="acepto" name="acepto" value="si" <%= form && form.acepto === 'si' ? 'checked' : '' %>>
-                    <label for="acepto">He leído los <a href="/condiciones" target="_blank" rel="noopener">términos y condiciones</a>.</label>
-                </div>
                 <div class="form-group">
                     <label for="displayName">Nombre</label>
                     <input class="form-control" id="displayName" name="displayName" maxlength="80" value="<%= form.displayName || '' %>" autocomplete="name">
@@ -50,6 +46,10 @@
                     <label for="mangoAlias">Tu alias</label>
                     <input class="form-control" id="mangoAlias" name="mangoAlias" maxlength="40" value="<%= form.mangoAlias || '' %>" autocomplete="off">
                     <span class="small text-muted">Miles de personas van a ver tu alias y van a poder donarte.</span>
+                </div>
+                <div class="form-group check-line">
+                    <input type="checkbox" id="acepto" name="acepto" value="si" <%= form && form.acepto === 'si' ? 'checked' : '' %>>
+                    <label for="acepto">He leído los <a href="/condiciones" target="_blank" rel="noopener">términos y condiciones</a>.</label>
                 </div>
                 <button type="button" class="btn btn-primary btn-block" id="to-step-2">Siguiente</button>
             </section>
