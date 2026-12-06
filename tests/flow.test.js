@@ -92,8 +92,9 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     assert.match(publicar, /50%/);
     assert.match(publicar, /cadena solidaria/);
     assert.match(publicar, /reintegro promocional/);
-    assert.match(publicar, /Compartir mensaje 1/);
-    assert.match(publicar, /el segundo desbloquea/);
+    assert.match(publicar, /Compartir mensaje/);
+    assert.match(publicar, /api\.whatsapp\.com\/send\?text=/);
+    assert.doesNotMatch(publicar, /Compartir mensaje 2|Mensajes listos/);
     assert.doesNotMatch(publicar, /Antes de pedir un lugar/);
 
     async function sendRequest({ name, debt, alias, phone }) {
