@@ -47,6 +47,7 @@
                     <input class="form-control" id="mangoAlias" name="mangoAlias" maxlength="40" value="<%= form.mangoAlias || '' %>" autocomplete="off">
                     <span class="small text-muted">Miles de personas van a ver tu alias y van a poder donarte.</span>
                 </div>
+                <div id="terms-error" class="alert alert-danger" hidden>Marcá que leíste los términos y condiciones.</div>
                 <div class="form-group check-line">
                     <input type="checkbox" id="acepto" name="acepto" value="si" <%= form && form.acepto === 'si' ? 'checked' : '' %>>
                     <label for="acepto">He leído los <a href="/condiciones" target="_blank" rel="noopener">términos y condiciones</a>.</label>
@@ -103,12 +104,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const steps = [document.getElementById('step-1'), document.getElementById('step-2'), document.getElementById('step-3')];
     const label = document.getElementById('step-label');
     const errorBox = document.getElementById('step-error');
+    const termsError = document.getElementById('terms-error');
     const shareBase = <%- JSON.stringify(String(baseUrl || '').replace(/\/$/, '') + '/') %>;
     const shareTexts = [
         `💙 ¿Tenés una deuda en Mango? ¡La comunidad puede ayudarte!\n\nSumate a Deuda Mango y conocé cómo funciona nuestra cadena solidaria.\n\n🌐 ${shareBase}`,
         `🚀 ¿Tenés una deuda en Mango? ¡Esto te puede interesar!\n\nEn Deuda Mango nos unimos para ayudarnos a pagar nuestras deudas. La comunidad colabora con vos y, si recibís el reintegro promocional del 50% de Mango, ese dinero ayuda a la siguiente persona.\n\n💚 ¡Una cadena de ayuda que sigue creciendo!\n\n👉 Entrá ahora: ${shareBase}`
     ];
     const say = (message) => {
+        termsError.hidden = true;
         errorBox.hidden = !message;
         errorBox.textContent = message || '';
         if (message) errorBox.scrollIntoView({ block: 'nearest' });
@@ -121,7 +124,12 @@ document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     document.getElementById('to-step-2').addEventListener('click', () => {
-        if (!document.getElementById('acepto').checked) return say('Marcá que leíste los términos y condiciones.');
+        if (!document.getElementById('acepto').checked) {
+            errorBox.hidden = true;
+            termsError.hidden = false;
+            return;
+        }
+        termsError.hidden = true;
         if (document.getElementById('displayName').value.trim().length < 3) return say('Escribí tu nombre.');
         if (!document.getElementById('debtAmount').value.replace(/\D/g, '')) return say('Escribí el monto de la deuda.');
         const shot = document.getElementById('reference');
