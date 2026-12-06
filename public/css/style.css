@@ -632,6 +632,10 @@ body.auth-page main.container {
     .mobile-menu-icon { display: block; }
 }
 
+@media (min-width: 768px) and (max-width: 1100px) {
+    .navbar-actions .btn { padding: 8px 12px; font-size: .75rem; }
+    .navbar-nav a { padding: .6rem .45rem; }
+}
 @media (min-width: 768px) {
     .container { padding: 0 2rem; margin: 2.5rem auto; }
     .form-container, .auth-container { padding: 2.5rem; }
@@ -1471,6 +1475,15 @@ body.auth-page main.container {
 .mini-stat strong { display: block; font-size: 1.05rem; }
 .check-line { display: flex; gap: .6rem; align-items: flex-start; }
 .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.wizard-kicker { font-weight: 700; color: var(--primary-color-dark); margin-bottom: .4rem; }
+.wizard-steps { display: flex; gap: .45rem; margin-bottom: 1rem; }
+.wizard-steps span { flex: 1; height: 6px; border-radius: 99px; background: #f0e2cc; }
+.wizard-steps span.on { background: var(--primary-color); }
+.anuncio-info-card .campaign-actions { grid-template-columns: 1fr; }
+.enrollment-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .8rem 0 1rem; }
+.enrollment-presets .btn { width: 100%; }
+.share-progress { height: 14px; background: var(--primary-color-light); border-radius: 99px; overflow: hidden; margin: .4rem 0 1rem; }
+.share-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #FFC14D 0%, #E07B00 100%); transition: width 2.4s linear; }
 .mobile-sticky-cta { display: none; }
 .goal-banner { background: #e8f6ec; color: #1e6b32; border-radius: 12px; padding: .8rem 1rem; font-weight: 600; }
 .section-title { font-size: 1.45rem; font-weight: 700; margin: 2rem 0 1rem; }

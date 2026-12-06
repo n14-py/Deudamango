@@ -14,7 +14,7 @@
         <% requests.forEach(function (item) { %>
             <div class="card shadow mb-4">
                 <div class="card-body">
-                    <h2 class="h5"><%= item.person.displayName %></h2>
+                    <h2 class="h5"><%= item.person.queueNumber ? '#' + formatQueue(item.person.queueNumber) + ' ' : '' %><%= item.person.displayName %></h2>
                     <p>Deuda <%= formatGs(item.person.debtAmount) %> · Alias <%= item.person.mangoAlias %></p>
                     <% if (item.person.contactPhone) { %><p>Contacto privado: <%= item.person.contactPhone %></p><% } %>
                     <p class="text-muted"><%= formatDate(item.person.createdAt) %></p>
