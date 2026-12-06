@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <h1 class="h3 mb-4">Estadísticas</h1>
+        <div class="row">
+            <div class="col-md-3 mb-3"><div class="card shadow"><div class="card-body"><div class="text-xs text-uppercase text-muted">Aportes confirmados</div><div class="h5 mb-0"><%= formatGs(stats.allDonations.total) %></div><small><%= stats.allDonations.count %> operaciones</small></div></div></div>
+            <div class="col-md-3 mb-3"><div class="card shadow"><div class="card-body"><div class="text-xs text-uppercase text-muted">Este mes</div><div class="h5 mb-0"><%= formatGs(stats.monthDonations.total) %></div></div></div></div>
+            <div class="col-md-3 mb-3"><div class="card shadow"><div class="card-body"><div class="text-xs text-uppercase text-muted">Inscripciones</div><div class="h5 mb-0"><%= formatGs(stats.enrollments.total) %></div><small><%= stats.enrollments.count %> aparte de las deudas</small></div></div></div>
+            <div class="col-md-3 mb-3"><div class="card shadow"><div class="card-body"><div class="text-xs text-uppercase text-muted">Reintegros</div><div class="h5 mb-0"><%= formatGs(stats.refunds.received) %></div><small>50% calculado: <%= formatGs(stats.refunds.share) %></small></div></div></div>
+        </div>
+        <div class="card shadow"><div class="card-body">
+            <h2 class="h6">Aportes confirmados por mes</h2>
+            <% const names = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; %>
+            <% if (!months.length) { %><p class="mb-0">Todavía no hay aportes confirmados.</p><% } %>
+            <% months.forEach(function (month) { %>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between"><span><%= names[month._id.m] %> <%= month._id.y %></span><strong><%= formatGs(month.total) %></strong></div>
+                    <div class="progress" style="height: 10px;"><div class="progress-bar" style="width: <%= Math.round(month.total / max * 100) %>%; background:#E07B00;"></div></div>
+                </div>
+            <% }) %>
+        </div></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

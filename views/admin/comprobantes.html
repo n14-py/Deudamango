@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h1 class="h3 mb-0">Comprobantes</h1>
+            <% if (onlyPending) { %><a href="/admin/comprobantes?estado=todos">Ver todos</a><% } else { %><a href="/admin/comprobantes">Solo pendientes</a><% } %>
+        </div>
+        <div class="card shadow"><div class="card-body"><div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Persona</th><th>Monto</th><th>Estado</th><th>Imagen</th></tr></thead>
+                <tbody>
+                <% if (!rows.length) { %><tr><td colspan="6" class="text-center p-4">No hay comprobantes en esta vista.</td></tr><% } %>
+                <% rows.forEach(function (row) { %>
+                    <tr>
+                        <td data-label="Fecha"><%= formatDate(row.date) %></td>
+                        <td data-label="Tipo"><%= row.kind === 'inscripcion' ? 'Inscripción' : 'Aporte a la deuda' %></td>
+                        <td data-label="Persona"><a href="<%= row.href %>"><%= row.queue ? '#' + formatQueue(row.queue) + ' ' : '' %><%= row.who %></a></td>
+                        <td data-label="Monto"><%= formatGs(row.amount) %></td>
+                        <td data-label="Estado"><%= statusLabel(row.status) %></td>
+                        <td data-label="Imagen"><% if (row.image) { %><button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#proofModal" data-image-url="<%= row.image %>">Ver</button><% } else { %>—<% } %></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div></div></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

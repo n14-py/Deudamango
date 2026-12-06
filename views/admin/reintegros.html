@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <h1 class="h3 mb-2">Reintegros verificados</h1>
+        <p>Anotá solo el dinero que realmente llegó. El 50% se calcula sobre ese monto, no sobre una promesa de Mango.</p>
+        <% if (!pendingPeople.length) { %><div class="alert alert-info">No hay cancelaciones esperando un reintegro.</div><% } %>
+        <% pendingPeople.forEach(function (item) { %>
+            <form action="/admin/reintegros" method="POST" class="card shadow mb-3"><div class="card-body row g-3">
+                <input type="hidden" name="beneficiaryId" value="<%= item.person._id %>">
+                <div class="col-12"><strong>#<%= formatQueue(item.person.queueNumber) %> <%= item.person.displayName %></strong> · pago <%= formatGs(item.cancellation.paymentMade) %></div>
+                <div class="col-md-4"><label class="form-label">Reintegro recibido</label><input class="form-control" name="reintegroRecibido" inputmode="numeric" required placeholder="0"></div>
+                <div class="col-md-6"><label class="form-label">Nota</label><input class="form-control" name="notes"></div>
+                <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Registrar</button></div>
+            </div></form>
+        <% }) %>
+        <h2 class="h5 mt-4">Ya registrados</h2>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Fecha</th><th>Persona</th><th>Recibido</th><th>50%</th><th>Reserva</th><th>Asignado a</th></tr></thead>
+            <tbody>
+            <% refunds.forEach(function (item) { %>
+                <tr>
+                    <td data-label="Fecha"><%= formatDate(item.createdAt) %></td>
+                    <td data-label="Persona"><%= item.beneficiaryId ? '#' + formatQueue(item.beneficiaryId.queueNumber) + ' ' + item.beneficiaryId.displayName : '' %></td>
+                    <td data-label="Recibido"><%= formatGs(item.amountReceived) %></td>
+                    <td data-label="50%"><%= formatGs(item.solidarityShare) %></td>
+                    <td data-label="Reserva"><%= formatGs(item.reserveShare) %></td>
+                    <td data-label="Asignado a"><%= item.allocatedToId ? '#' + formatQueue(item.allocatedToId.queueNumber) + ' ' + item.allocatedToId.displayName : (item.solidarityShare > 0 ? 'En el fondo' : '—') %></td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

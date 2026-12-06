@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="form-container text-center" style="max-width: 560px;">
+        <i class="fas fa-heart fa-3x" style="color: var(--primary-color);"></i>
+        <h1 style="font-size:1.6rem;">Comprobante recibido</h1>
+        <p>Gracias. El aporte queda en revisión y se suma a la meta de <% if (active) { %><strong>#<%= formatQueue(active.queueNumber) %> <%= active.displayName %></strong><% } else { %>la persona en turno<% } %> cuando se confirme.</p>
+        <a class="btn btn-whatsapp" href="<%= whatsappUrl %>" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Compartí el proyecto con 5 contactos</a>
+        <a class="btn btn-primary" href="/" style="margin-top:.75rem;">Volver al inicio</a>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

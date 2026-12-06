@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <h1 class="h3 mb-3">Cancelar la deuda en turno</h1>
+        <% if (!active) { %>
+            <div class="alert alert-info">No hay una persona en turno.</div>
+        <% } else { %>
+            <div class="card shadow mb-4"><div class="card-body">
+                <h2 class="h5">#<%= formatQueue(active.queueNumber) %> <%= active.displayName %></h2>
+                <p>Meta <%= formatGs(progress.goal) %>. Juntado <%= formatGs(progress.raised) %> (aportes <%= formatGs(progress.donations) %>, fondo <%= formatGs(progress.solidarity) %>).</p>
+                <% if (!progress.reached) { %><div class="alert alert-warning">La meta todavía no se alcanzó.</div><% } %>
+                <form action="/admin/cancelaciones" method="POST" class="row g-3">
+                    <input type="hidden" name="beneficiaryId" value="<%= active._id %>">
+                    <div class="col-md-4"><label class="form-label">Pago realizado (Gs.)</label><input class="form-control" name="paymentMade" inputmode="numeric" required></div>
+                    <div class="col-md-8"><label class="form-label">Nota</label><input class="form-control" name="notes" placeholder="Cómo se pagó la deuda"></div>
+                    <% if (!progress.reached) { %>
+                        <div class="col-12 form-check ms-2">
+                            <input class="form-check-input" type="checkbox" name="confirmarSinMeta" value="si" id="sinmeta">
+                            <label class="form-check-label" for="sinmeta">Registrar igual, aunque la meta no se haya alcanzado</label>
+                        </div>
+                    <% } %>
+                    <div class="col-12 form-check ms-2">
+                        <input class="form-check-input" type="checkbox" name="reintegroVerificado" value="si" id="rev">
+                        <label class="form-check-label" for="rev">Ya verifiqué el reintegro. No asumo que Mango lo garantice.</label>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">Reintegro recibido (Gs.)</label><input class="form-control" name="reintegroRecibido" inputmode="numeric" placeholder="0 si no llegó nada"></div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Registrar cancelación</button></div>
+                </form>
+                <p class="small text-muted mt-3 mb-0">Si marcás el reintegro, el 50% se asigna a la siguiente persona y el otro 50% queda en el fondo. Si no lo marcás, podés cargarlo después.</p>
+            </div></div>
+        <% } %>
+        <h2 class="h5">Cancelaciones anteriores</h2>
+        <ul>
+            <% history.forEach(function (item) { %>
+                <li>#<%= formatQueue(item.queueNumber) %> <%= item.beneficiaryId ? item.beneficiaryId.displayName : '' %> · pago <%= formatGs(item.paymentMade) %> · <%= formatDate(item.createdAt) %></li>
+            <% }) %>
+        </ul>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

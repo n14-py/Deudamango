@@ -1,0 +1,62 @@
+<footer class="main-footer">
+    <div class="footer-container">
+        <div class="footer-section about">
+            <h3 class="footer-title"><i class="fas fa-seedling"></i> Deuda Mango</h3>
+            <p>Una fila comunitaria para cancelar deudas de a una persona. Sin cuentas, con comprobantes revisados a mano.</p>
+        </div>
+        <div class="footer-section links">
+            <h4 class="footer-title">Navegación</h4>
+            <ul>
+                <li><a href="/como-funciona">Cómo funciona</a></li>
+                <li><a href="/historial">Historial público</a></li>
+                <li><a href="/condiciones">Condiciones</a></li>
+                <li><a href="/confianza">Confianza</a></li>
+                <li><a href="/preguntas">Preguntas</a></li>
+                <li><a href="/privacidad">Privacidad</a></li>
+                <li><a href="/publicar">Publicar mi deuda</a></li>
+            </ul>
+        </div>
+        <div class="footer-section contact">
+            <h4 class="footer-title">Compartir</h4>
+            <p>El envío lo hacés vos, desde tu WhatsApp. El mensaje invita a reenviarlo a 5 contactos.</p>
+            <a class="btn btn-whatsapp" href="<%= whatsappUrl %>" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            <p class="small" style="margin-top:1rem;"><a href="/admin/login">Administración</a></p>
+        </div>
+    </div>
+    <div class="footer-bottom">&copy; <%= new Date().getFullYear() %> Deuda Mango</div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const text = btn.getAttribute('data-copy') || '';
+            try { await navigator.clipboard.writeText(text); }
+            catch (err) {
+                const area = document.createElement('textarea');
+                area.value = text;
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                area.remove();
+            }
+            const previous = btn.innerHTML;
+            btn.classList.add('copied');
+            btn.innerHTML = '<i class="fas fa-check"></i> Copiado';
+            setTimeout(() => { btn.innerHTML = previous; btn.classList.remove('copied'); }, 1600);
+        });
+    });
+    document.querySelectorAll('input[type=file]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const target = input.dataset.filename ? document.getElementById(input.dataset.filename) : null;
+            if (target) target.textContent = input.files && input.files[0] ? input.files[0].name : '';
+        });
+    });
+    document.querySelectorAll('form').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const button = form.querySelector('[type=submit]');
+            if (!button || button.dataset.keep === '1') return;
+            button.disabled = true;
+        });
+    });
+});
+</script>

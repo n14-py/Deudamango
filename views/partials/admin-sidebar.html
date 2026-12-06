@@ -1,0 +1,22 @@
+<aside class="sidebar" id="admin-sidebar">
+    <div class="sidebar-header">Deuda Mango</div>
+    <div class="sidebar-content">
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/admin/dashboard" class="nav-link <%= navActive(path, '/admin/dashboard') ? 'active' : '' %>"><i class="fa-solid fa-chart-pie fa-fw"></i> Resumen</a></li>
+            <li class="nav-item"><a href="/admin/solicitudes" class="nav-link <%= navActive(path, '/admin/solicitudes') ? 'active' : '' %>"><i class="fa-solid fa-inbox fa-fw"></i> Solicitudes</a></li>
+            <li class="nav-item"><a href="/admin/comprobantes" class="nav-link <%= navActive(path, '/admin/comprobantes') ? 'active' : '' %>"><i class="fa-solid fa-receipt fa-fw"></i> Comprobantes</a></li>
+            <li class="nav-item"><a href="/admin/beneficiarios" class="nav-link <%= navActive(path, '/admin/beneficiarios') ? 'active' : '' %>"><i class="fa-solid fa-list-ol fa-fw"></i> Beneficiarios</a></li>
+            <li class="nav-item"><a href="/admin/donaciones" class="nav-link <%= navActive(path, '/admin/donaciones') ? 'active' : '' %>"><i class="fa-solid fa-hand-holding-heart fa-fw"></i> Donaciones</a></li>
+            <li class="nav-item"><a href="/admin/cancelaciones" class="nav-link <%= navActive(path, '/admin/cancelaciones') ? 'active' : '' %>"><i class="fa-solid fa-check-double fa-fw"></i> Cancelaciones</a></li>
+            <li class="nav-item"><a href="/admin/reintegros" class="nav-link <%= navActive(path, '/admin/reintegros') ? 'active' : '' %>"><i class="fa-solid fa-rotate-left fa-fw"></i> Reintegros</a></li>
+            <li class="nav-item"><a href="/admin/fondo" class="nav-link <%= navActive(path, '/admin/fondo') ? 'active' : '' %>"><i class="fa-solid fa-piggy-bank fa-fw"></i> Fondo solidario</a></li>
+            <li class="nav-item"><a href="/admin/estadisticas" class="nav-link <%= navActive(path, '/admin/estadisticas') ? 'active' : '' %>"><i class="fa-solid fa-chart-column fa-fw"></i> Estadísticas</a></li>
+            <li class="nav-item"><a href="/admin/configuracion" class="nav-link <%= navActive(path, '/admin/configuracion') ? 'active' : '' %>"><i class="fa-solid fa-cog fa-fw"></i> Configuración</a></li>
+        </ul>
+    </div>
+    <div class="sidebar-footer">
+        <a href="/" class="nav-link"><i class="fa-solid fa-arrow-left fa-fw"></i> Volver al sitio</a>
+        <a href="/admin/logout" class="nav-link"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Cerrar sesión</a>
+    </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>

@@ -1,0 +1,15 @@
+<% const pageTitle = (typeof title !== 'undefined' && title) ? title : 'Deuda Mango'; %>
+<% const pageDescription = (typeof description !== 'undefined' && description) ? description : 'Fila comunitaria para cancelar deudas, una persona a la vez.'; %>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= pageTitle === 'Deuda Mango' ? 'Deuda Mango' : pageTitle + ' · Deuda Mango' %></title>
+<meta name="description" content="<%= pageDescription %>">
+<meta name="theme-color" content="#E07B00">
+<meta property="og:title" content="<%= pageTitle === 'Deuda Mango' ? 'Deuda Mango' : pageTitle + ' · Deuda Mango' %>">
+<meta property="og:description" content="<%= pageDescription %>">
+<meta property="og:locale" content="es_PY">
+<meta property="og:type" content="website">
+<% if (shareImage) { %><meta property="og:image" content="<%= shareImage %>"><% } %>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">

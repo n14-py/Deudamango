@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <h1>Historial de la fila</h1>
+    <p class="text-muted">Metas, aportes confirmados, cancelaciones y reintegros verificados. No se publican comprobantes, teléfonos ni alias de quien ya salió.</p>
+    <div class="stat-row mb-4">
+        <div class="mini-stat"><span class="small text-muted">Aportes a deudas</span><strong><%= formatGs(stats.allDonations.total) %></strong></div>
+        <div class="mini-stat"><span class="small text-muted">Inscripciones</span><strong><%= formatGs(enrollmentTotal) %></strong><span class="small text-muted"><%= enrollmentCount %> confirmadas, aparte de las deudas</span></div>
+        <div class="mini-stat"><span class="small text-muted">Reintegros verificados</span><strong><%= formatGs(stats.refunds.received) %></strong></div>
+        <div class="mini-stat"><span class="small text-muted">Saldo del fondo</span><strong><%= formatGs(balance) %></strong></div>
+    </div>
+    <p class="text-muted">Personas en espera, sin publicar nombres: <%= waitingCount %>.</p>
+
+    <h2 class="section-title">Deudas canceladas</h2>
+    <% if (!completed.length) { %>
+        <p class="text-muted">Todavía no hay una cancelación registrada.</p>
+    <% } %>
+    <div class="history-list">
+        <% completed.forEach(function (item) { %>
+            <article class="history-card">
+                <span class="queue-pill">#<%= formatQueue(item.queueNumber) %></span>
+                <strong><%= item.firstName %></strong>
+                <p class="mb-1">Meta <%= formatGs(item.debtAmount) %>. Aportes <%= formatGs(item.donationsRaised) %><% if (item.solidarityReceived) { %> + fondo <%= formatGs(item.solidarityReceived) %><% } %>.</p>
+                <p class="mb-0">Pago registrado: <%= item.paymentMade === null ? 'sin dato' : formatGs(item.paymentMade) %>.</p>
+                <% if (item.refundPending) { %>
+                    <p class="small text-muted mb-0">El reintegro todavía no fue verificado. No se asume que Mango lo haya devuelto.</p>
+                <% } else { %>
+                    <p class="mb-0">Reintegro confirmado: <%= formatGs(item.refundReceived) %>. A la siguiente persona: <%= formatGs(item.solidarityShare) %><% if (item.allocatedQueue) { %> (#<%= formatQueue(item.allocatedQueue) %>)<% } else if (item.solidarityShare > 0) { %> (queda en el fondo hasta que haya alguien)<% } %>. Reserva en el fondo: <%= formatGs(item.reserveShare) %>.</p>
+                <% } %>
+                <p class="small text-muted mb-0"><%= formatDate(item.completedAt) %></p>
+            </article>
+        <% }) %>
+    </div>
+
+    <h2 class="section-title">Aportes confirmados</h2>
+    <% if (!donations.length) { %><p class="text-muted">Cuando se confirme el primer comprobante, el monto aparece acá.</p><% } %>
+    <div class="history-list">
+        <% donations.forEach(function (item) { %>
+            <article class="history-card">
+                <strong><%= formatGs(item.amount) %></strong>
+                <span class="text-muted"> · <%= item.donorLabel %></span>
+                <% if (item.queueNumber) { %><span class="chip">#<%= formatQueue(item.queueNumber) %> <%= item.firstName %></span><% } %>
+                <div class="small text-muted"><%= formatDate(item.createdAt) %></div>
+                <% if (item.message) { %><p class="donation-comment"><%= item.message %></p><% } %>
+            </article>
+        <% }) %>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

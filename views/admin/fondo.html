@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <h1 class="h3">Fondo solidario</h1>
+        <p class="display-6"><%= formatGs(balance) %></p>
+        <p class="text-muted">Entran las inscripciones aprobadas y los reintegros verificados. El 50% destinado a la siguiente persona sale del fondo cuando se asigna. No se mezcla con los aportes directos a una deuda.</p>
+        <div class="row g-4">
+            <div class="col-lg-6"><div class="card shadow"><div class="card-body">
+                <h2 class="h6">Asignar a una persona de la fila</h2>
+                <form action="/admin/fondo/asignar" method="POST">
+                    <div class="mb-2"><select class="form-select" name="beneficiaryId" required>
+                        <% people.forEach(function (person) { %><option value="<%= person._id %>">#<%= formatQueue(person.queueNumber) %> <%= person.displayName %></option><% }) %>
+                    </select></div>
+                    <div class="mb-2"><input class="form-control" name="amount" inputmode="numeric" placeholder="Monto" required></div>
+                    <div class="mb-2"><input class="form-control" name="note" placeholder="Nota"></div>
+                    <button class="btn btn-primary" type="submit" <%= people.length ? '' : 'disabled' %>>Asignar</button>
+                </form>
+            </div></div></div>
+            <div class="col-lg-6"><div class="card shadow"><div class="card-body">
+                <h2 class="h6">Ajuste manual</h2>
+                <form action="/admin/fondo/ajuste" method="POST">
+                    <div class="mb-2"><select class="form-select" name="direction"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></div>
+                    <div class="mb-2"><input class="form-control" name="amount" inputmode="numeric" required></div>
+                    <div class="mb-2"><input class="form-control" name="note" placeholder="Por qué" required></div>
+                    <button class="btn btn-outline-primary" type="submit">Registrar ajuste</button>
+                </form>
+            </div></div></div>
+        </div>
+        <h2 class="h5 mt-4">Movimientos</h2>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Persona</th><th>Nota</th></tr></thead>
+            <tbody>
+            <% movements.forEach(function (item) { %>
+                <tr>
+                    <td data-label="Fecha"><%= formatDate(item.createdAt) %></td>
+                    <td data-label="Tipo"><%= fundLabels[item.kind] || item.kind %></td>
+                    <td data-label="Monto"><%= formatGs(item.amount) %></td>
+                    <td data-label="Persona"><%= item.beneficiaryId ? (item.beneficiaryId.queueNumber ? '#' + formatQueue(item.beneficiaryId.queueNumber) + ' ' : '') + item.beneficiaryId.displayName : '—' %></td>
+                    <td data-label="Nota"><%= item.note %></td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>
