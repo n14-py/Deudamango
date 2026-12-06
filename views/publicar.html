@@ -157,22 +157,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let shares = 0;
     const bar = document.getElementById('share-bar');
     const progress = document.getElementById('share-progress');
-    const status = document.getElementById('share-status');
     document.getElementById('share-open').addEventListener('click', () => {
         const index = Math.min(shares, shareTexts.length - 1);
         // wa.me adds type=custom_url when the text contains a link and WhatsApp then shows only the URL.
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareTexts[index])}`, '_blank', 'noopener');
-        if (shares >= 2) return;
+        if (shares >= 3) return;
         shares += 1;
-        const percent = shares === 1 ? 50 : 100;
+        const percent = shares === 1 ? 33 : shares === 2 ? 67 : 100;
         progress.setAttribute('aria-valuenow', String(percent));
         requestAnimationFrame(() => { bar.style.width = `${percent}%`; });
-        if (shares === 1) {
-            status.textContent = 'Mitad lista. Falta el segundo mensaje.';
-            return;
-        }
-        status.textContent = 'Listo para confirmar.';
-        document.getElementById('ready-wrap').hidden = false;
+        if (shares === 3) document.getElementById('ready-wrap').hidden = false;
     });
 });
 </script>
