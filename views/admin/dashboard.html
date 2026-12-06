@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content">
+        <div class="container-fluid">
+            <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+            <h1 class="h3 mb-4">Resumen</h1>
+            <% if (stats.goalReady) { %>
+                <div class="alert alert-success">La persona en turno ya alcanzó la meta. <a href="/admin/cancelaciones">Registrar la cancelación</a>.</div>
+            <% } %>
+            <div class="row">
+                <div class="col-xl-3 col-md-6 mb-4"><a class="card-link" href="/admin/solicitudes"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Solicitudes</div><div class="h5 mb-0 font-weight-bold"><%= stats.pendingRequests %></div></div></div></a></div>
+                <div class="col-xl-3 col-md-6 mb-4"><a class="card-link" href="/admin/donaciones"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Aportes por confirmar</div><div class="h5 mb-0 font-weight-bold"><%= stats.pendingDonations %></div></div></div></a></div>
+                <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Aportes del mes</div><div class="h5 mb-0 font-weight-bold"><%= formatGs(stats.monthDonations.total) %></div></div></div></div>
+                <div class="col-xl-3 col-md-6 mb-4"><a class="card-link" href="/admin/fondo"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Fondo solidario</div><div class="h5 mb-0 font-weight-bold"><%= formatGs(stats.balance) %></div></div></div></a></div>
+            </div>
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <% if (stats.active) { %>
+                        <h2 class="h5">En turno: #<%= formatQueue(stats.active.queueNumber) %> <%= stats.active.displayName %></h2>
+                        <p class="mb-1"><%= formatGs(stats.progress.raised) %> de <%= formatGs(stats.progress.goal) %> (<%= stats.progress.pct %>%)</p>
+                        <p class="text-muted mb-0">En espera: <%= stats.waiting %>. Deudas canceladas: <%= stats.completed %>. Inscripciones confirmadas: <%= formatGs(stats.enrollments.total) %>.</p>
+                    <% } else { %>
+                        <p class="mb-0">No hay una persona en turno. En espera: <%= stats.waiting %>.</p>
+                    <% } %>
+                </div>
+            </div>
+            <div class="card shadow">
+                <div class="card-header">Últimos movimientos del panel</div>
+                <div class="card-body">
+                    <% if (!audits.length) { %><p class="mb-0">Todavía no hay acciones.</p><% } %>
+                    <ul class="mb-0">
+                        <% audits.forEach(function (item) { %>
+                            <li><%= formatDate(item.createdAt) %> · <%= item.action %> · <%= item.details %></li>
+                        <% }) %>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

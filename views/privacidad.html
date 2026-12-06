@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="static-page-container">
+        <h1>Privacidad</h1>
+        <p>Deuda Mango no tiene registro de usuarios. Quien entra a mirar o a colaborar no crea una cuenta.</p>
+        <h2>Qué se guarda</h2>
+        <ul>
+            <li>De quien pide un lugar: nombre, monto, alias de Mango, captura de la deuda, comprobante de inscripción y, si lo deja, un teléfono. El teléfono solo lo ve la administración.</li>
+            <li>De quien colabora: el monto, el comprobante y, si lo escribe, un nombre corto y un mensaje. El comprobante solo lo ve la administración.</li>
+            <li>De la fila: cancelaciones, pagos y reintegros confirmados por el administrador.</li>
+        </ul>
+        <h2>Qué se muestra en público</h2>
+        <ul>
+            <li>De la persona en turno: nombre, número, meta, avance, alias de Mango e imagen de referencia, salvo que el administrador la oculte.</li>
+            <li>Del historial: primer nombre, número, metas, montos, cancelaciones y reintegros. Sin comprobantes ni alias de quien ya terminó.</li>
+            <li>La lista de espera se cuenta, pero no se publican esos nombres.</li>
+        </ul>
+        <p>Las imágenes se guardan en Cloudinary si esa cuenta está configurada, o en el servidor si no lo está. Los comprobantes no se sirven en las páginas públicas.</p>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

@@ -1,0 +1,1500 @@
+/* ============================================= */
+/* --- ESTILOS DE DEUDA MANGO (base visual de Dona Paraguay) --- */
+/* v11.0 - Carrusel de Sponsors y Ajustes Finales */
+/* ============================================= */
+
+/* --- FUENTE E ICONOS --- */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* ============================================= */
+/* --- VARIABLES Y ESTILOS BASE --- */
+/* ============================================= */
+:root {
+    --primary-color: #E07B00;
+    --primary-color-dark: #B85E00;
+    --primary-color-light: #FFF4E0; /* Un azul más sutil para el fondo del carrusel */
+    --secondary-color: #6c757d;
+    --background-color: #f8f9fa;
+    --surface-color: #FFFFFF;
+    --text-color: #212529;
+    --text-muted-color: #6c757d;
+    --border-color: #dee2e6;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --border-radius: 12px;
+    --border-radius-soft: 8px;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+    --shadow-md: 0 5px 20px rgba(0,0,0,0.1);
+    --transition-speed: 0.3s;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: var(--font-family);
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.7;
+    font-size: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+main.container {
+    flex-grow: 1;
+}
+.container { width: 100%; max-width: 1280px; margin: 1.5rem auto; padding: 0 1rem; }
+a { color: var(--primary-color); text-decoration: none; transition: color var(--transition-speed) ease; }
+a:hover { color: var(--primary-color-dark); text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; }
+hr { border: none; border-top: 1px solid var(--border-color); margin: 2rem 0; }
+.badge { padding: .3em .6em; font-size: .8rem; font-weight: 600; border-radius: 50px; }
+
+/* --- AJUSTE PARA CENTRAR PÁGINAS DE LOGIN/REGISTRO --- */
+body.auth-page {
+    justify-content: center;
+}
+body.auth-page main.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* ============================================= */
+/* --- HEADER Y NAVEGACIÓN --- */
+/* ============================================= */
+.main-header {
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky; top: 0; z-index: 1000;
+    flex-shrink: 0;
+}
+.navbar-container { max-width: 1300px; margin: 0 auto; padding: 0 1rem; height: 70px; display: flex; align-items: center; justify-content: space-between; }
+.navbar-brand a { font-size: 1.4rem; font-weight: 700; color: var(--text-color); padding: 0.5rem; }
+.navbar-brand a i { color: var(--primary-color); margin-right: 0.5rem; }
+.navbar-nav { display: none; gap: 0.5rem; }
+.navbar-nav a { font-weight: 500; color: var(--text-muted-color); padding: 0.75rem 1rem; border-bottom: 2px solid transparent; border-radius: var(--border-radius-soft); }
+.navbar-nav a:hover, .navbar-nav a.active { color: var(--text-color); background-color: var(--background-color); }
+.navbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+.user-menu { position: relative; }
+.user-avatar-button { background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 50px; }
+.user-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); }
+.user-avatar-button span { display: none; font-weight: 600; }
+.user-dropdown {
+    display: none; position: absolute; top: calc(100% + 10px); right: 0;
+    background-color: var(--surface-color); border-radius: var(--border-radius);
+    width: 240px; box-shadow: var(--shadow-md); z-index: 1001; border: 1px solid var(--border-color);
+    opacity: 0; transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.user-dropdown.active { display: block; opacity: 1; transform: translateY(0); }
+.user-dropdown a { display: flex; align-items: center; gap: 0.75rem; padding: 12px 15px; font-size: 0.95rem; }
+.user-dropdown a:hover { background-color: var(--background-color); }
+.mobile-menu-icon { display: none; font-size: 1.8rem; cursor: pointer; color: var(--text-color); }
+
+/* ============================================= */
+/* --- BOTONES Y FORMULARIOS --- */
+/* ============================================= */
+.btn {
+    padding: 12px 24px; border: 1px solid transparent; border-radius: 50px; cursor: pointer;
+    font-weight: 600; font-size: 0.9rem; text-transform: uppercase;
+    transition: all var(--transition-speed) ease; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; text-align: center;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.btn-primary { background-color: var(--primary-color); color: white; }
+.btn-primary:hover { background-color: var(--primary-color-dark); color: white; }
+.btn-secondary { background-color: var(--surface-color); color: var(--text-color); border-color: var(--border-color); }
+.btn-secondary:hover { background-color: var(--border-color); }
+.btn-danger { background-color: var(--danger-color); color: white; }
+.btn-danger:hover { background-color: #b22222; }
+.btn-block { width: 100%; }
+
+.form-container, .auth-container {
+    background-color: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    max-width: 450px;
+    margin: 1rem auto;
+    width: 100%;
+}
+.auth-container .form-group, .auth-container .social-login {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.form-group { margin-bottom: 1.5rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; width: 100%; }
+.form-control { width: 100%; padding: 14px 18px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; background-color: #fff; }
+.form-control:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(224, 123, 0, 0.18); }
+
+/* ============================================= */
+/* --- BOTÓN FLOTANTE (+) --- */
+/* ============================================= */
+.site-fab {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: var(--shadow-md);
+    z-index: 999;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.site-fab:hover {
+    transform: scale(1.1);
+    background-color: var(--primary-color-dark);
+}
+
+/* ============================================= */
+/* --- COMPONENTES PULIDOS --- */
+/* ============================================= */
+
+.alert {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--border-radius-soft);
+    border: 1px solid transparent;
+}
+.alert-danger { color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; }
+.alert-success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+.alert-info { color: #0c5460; background-color: #d1ecf1; border-color: #bee5eb; }
+
+.pagination-container { margin-top: 3rem; }
+.pagination { display: flex; justify-content: center; list-style: none; padding: 0; }
+.page-item .page-link {
+    color: var(--primary-color);
+    padding: 0.75rem 1.25rem;
+    margin: 0 0.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-soft);
+    transition: all 0.2s ease;
+}
+.page-item .page-link:hover { background-color: var(--primary-color-light); border-color: var(--primary-color); }
+.page-item.active .page-link { background-color: var(--primary-color); color: white; border-color: var(--primary-color); font-weight: 700; }
+
+/* ============================================= */
+/* --- PÁGINA DE INICIO (INDEX) --- */
+/* ============================================= */
+
+.hero-section { text-align: center; padding: 1.5rem 1rem 1rem; }
+.hero-section h1 { font-size: 2.2rem; font-weight: 700; }
+.hero-section p { font-size: 1.1rem; color: var(--text-muted-color); max-width: 600px; margin: 0.5rem auto 0; }
+.search-filter-container {
+    background: var(--surface-color); padding: 0.75rem;
+    border-radius: var(--border-radius); box-shadow: var(--shadow-md);
+    display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+    max-width: 800px; margin: 2rem auto 2.5rem;
+}
+.search-input-wrapper { flex-grow: 1; position: relative; }
+.search-input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted-color); }
+#search-input { width: 100%; height: 50px; padding-left: 45px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; }
+#filter-toggle-btn { height: 50px; flex-shrink: 0; }
+.filter-bar {
+    background: var(--surface-color); padding: 1.5rem;
+    border-radius: var(--border-radius); margin: -1.5rem auto 2.5rem;
+    max-width: 800px; border: 1px solid var(--border-color);
+    display: none;
+}
+.filter-bar.active { display: block; }
+#filter-form { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.no-results-card {
+    background-color: var(--surface-color); padding: 3rem; text-align: center;
+    border-radius: var(--border-radius); box-shadow: var(--shadow-sm);
+    grid-column: 1 / -1;
+}
+
+/* ============================================= */
+/* --- TARJETAS DE CAMPAÑA (CARD) --- */
+/* ============================================= */
+
+.post-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+.campaign-card {
+    background-color: var(--surface-color); border-radius: var(--border-radius);
+    overflow: hidden; box-shadow: var(--shadow-sm);
+    transition: all var(--transition-speed) ease;
+    display: flex; flex-direction: column;
+}
+.campaign-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+.card-image-link { position: relative; display: block; }
+.campaign-card-image { width: 100%; height: 200px; object-fit: cover; }
+.card-content { padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; }
+.card-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.75rem; line-height: 1.4; }
+.card-organizer { display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem; margin-bottom: 1rem; }
+.organizer-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.verification-badge { color: var(--primary-color); }
+.progress-bar-container { background-color: var(--border-color); border-radius: 50px; overflow: hidden; height: 8px; }
+.progress-bar { background: linear-gradient(90deg, #FFC14D 0%, #E07B00 100%); height: 100%; }
+.stats-text { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; font-size: 0.9rem; }
+.amount-raised strong { color: var(--text-color); }
+.card-likes { color: var(--text-muted-color); }
+.card-likes i { color: var(--danger-color); margin-right: 0.25rem; }
+.campaign-card .btn { margin-top: 1.5rem; width: 100%; }
+.campaign-card-category {
+    position: absolute; top: 10px; left: 10px;
+    background-color: rgba(0,0,0,0.5); color: white;
+    padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.8rem;
+}
+
+/* ============================================= */
+/* --- PERFILES DE USUARIO --- */
+/* ============================================= */
+
+.profile-header {
+    background: var(--surface-color); padding: 2rem 1.5rem;
+    border-radius: var(--border-radius); margin-bottom: 2rem;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+.profile-avatar img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 5px solid var(--surface-color); box-shadow: var(--shadow-md); margin-bottom: 1rem; }
+.profile-info h1 { font-size: 1.8rem; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
+.profile-stats { display: flex; justify-content: center; gap: 1.5rem; margin: 1rem 0; font-size: 0.9rem; color: var(--text-muted-color); }
+.profile-stats span strong { display: block; font-size: 1.3rem; font-weight: 700; color: var(--text-color); }
+.profile-bio { color: var(--text-muted-color); max-width: 600px; margin: 1rem auto 1.5rem; }
+.profile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    justify-content: center;
+    width: 100%;
+    max-width: 400px; /* Aumentamos un poco el ancho máximo */
+    margin: 1.5rem auto; /* Centra el contenedor en móvil */
+}.profile-tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; overflow-x: auto; -webkit-overflow-scrolling: touch;}
+.profile-tabs::-webkit-scrollbar { display: none; }
+.tab-link { padding: 1rem 0.5rem; font-weight: 600; color: var(--text-muted-color); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+.tab-link.active, .tab-link:hover { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+
+/* ============================================= */
+/* --- DETALLE DE CAMPAÑA Y DONACIONES --- */
+/* ============================================= */
+
+.anuncio-container { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+.anuncio-media img, .anuncio-media video { border-radius: var(--border-radius); box-shadow: var(--shadow-sm); }
+.anuncio-sidebar .anuncio-info-card { background: var(--surface-color); padding: 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); }
+.anuncio-info h1 { font-size: 2rem; font-weight: 700; line-height: 1.3; }
+.campaign-meta { display: flex; gap: 1.5rem; color: var(--text-muted-color); font-size: 0.9rem; margin-top: 0.5rem; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; }
+.campaign-meta span i { margin-right: 0.4rem; color: var(--primary-color); }
+.campaign-actions { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 1.5rem; }
+.donation-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background-color: var(--surface-color); border-radius: var(--border-radius-soft); margin-bottom: 0.75rem; border: 1px solid var(--border-color); }
+.donation-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+.donation-comment { margin: 0.25rem 0; font-style: italic; background-color: var(--background-color); padding: 0.75rem; border-radius: var(--border-radius-soft); }
+.donation-time { display: block; font-size: 0.8rem; color: var(--text-muted-color); }
+
+/* ============================================= */
+/* --- FORMULARIO DE DONACIÓN INTERACTIVO --- */
+/* ============================================= */
+
+.donation-amount-display { font-size: 2.5rem; font-weight: 700; color: var(--primary-color); text-align: center; margin-bottom: 1.5rem; }
+.form-control-range { -webkit-appearance: none; appearance: none; width: 100%; height: 15px; border-radius: 5px; background: #e9ecef; outline: none; opacity: 0.8; transition: opacity .2s; margin-bottom: 1.5rem; }
+.form-control-range:hover { opacity: 1; }
+.form-control-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 25px; height: 25px; border-radius: 50%; background: var(--primary-color); cursor: pointer; }
+.form-control-range::-moz-range-thumb { width: 25px; height: 25px; border-radius: 50%; background: var(--primary-color); cursor: pointer; }
+.donation-presets { display: flex; justify-content: space-around; gap: 0.5rem; }
+.amount-btn, .tip-btn { flex-grow: 1; padding: 1rem 0.5rem; font-size: 1rem; }
+.amount-btn.active-amount, .tip-btn.active-amount { background-color: var(--primary-color-dark); color: white; border-color: var(--primary-color-dark); transform: translateY(-2px); }
+
+/* ============================================= */
+/* --- PÁGINAS DE AJUSTES (SETTINGS) --- */
+/* ============================================= */
+
+/* ============================================= */
+/* --- PÁGINAS DE AJUSTES (SETTINGS) - MEJORADO --- */
+/* ============================================= */
+
+.settings-layout { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* Navegación Móvil: Estilo Pestañas Fijas (Sin Scroll) */
+.settings-sidebar nav {
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0;
+    gap: 0; /* Sin espacio entre elementos para que entren bien */
+    overflow: visible; /* Eliminamos el scroll */
+}
+
+/* Estilo de cada botón en móvil */
+.settings-sidebar a {
+    flex: 1; /* Ocupan el mismo ancho exacto */
+    display: flex;
+    flex-direction: column; /* Icono arriba, texto abajo */
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.8rem 0.2rem;
+    font-size: 0.8rem; /* Texto ajustado */
+    color: var(--text-muted-color);
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    white-space: normal; /* Permite que "Editar Perfil" use dos líneas si hace falta */
+    line-height: 1.2;
+    background-color: transparent;
+}
+
+.settings-sidebar a i {
+    font-size: 1.2rem;
+    margin-bottom: 5px; /* Separación entre icono y texto */
+    width: auto;
+}
+
+.settings-sidebar a.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    background-color: transparent;
+    font-weight: 600;
+}
+
+.settings-sidebar a:hover {
+    color: var(--primary-color);
+}.settings-content { flex: 1; }
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dashboard-table { width: 100%; border-collapse: collapse; background: var(--surface-color); border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.dashboard-table th, .dashboard-table td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+.badge.status-aprobado, .badge.status-approved, .badge.status-procesado { background-color: #d4edda; color: #155724; }
+.badge.status-pendiente, .badge.status-pending { background-color: #fff3cd; color: #856404; }
+.badge.status-rechazado, .badge.status-rejected { background-color: #f8d7da; color: #721c24; }
+.fee-breakdown-box { background-color: var(--primary-color-light); border-left: 4px solid var(--primary-color); border-radius: var(--border-radius-soft); padding: 1rem; margin: 1rem 0; font-size: 0.95rem; }
+.fee-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+.fee-row.total strong { font-size: 1.2em; color: var(--primary-color-dark); }
+.profile-pic-preview { text-align: center; margin-bottom: 1rem; }
+.profile-pic-preview img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 0 auto 1rem; border: 3px solid var(--border-color); }
+.danger-zone { margin-top: 3rem; border: 2px solid var(--danger-color); padding: 1.5rem; border-radius: var(--border-radius); background: #fff6f6; }
+.danger-zone h3 { color: var(--danger-color); }
+.withdrawal-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--border-radius-soft); padding: 1rem; margin-bottom: 1rem; }
+.withdrawal-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.withdrawal-amount { font-weight: 700; font-size: 1.2rem; }
+.withdrawal-detail-row { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.25rem 0; }
+
+/* ============================================= */
+/* --- PÁGINAS ESTÁTICAS (FAQ, TÉRMINOS) --- */
+/* ============================================= */
+
+.static-page-container { background-color: var(--surface-color); padding: 2.5rem; border-radius: var(--border-radius); }
+.static-page-container h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.static-page-container h2 { font-size: 1.8rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color-light); padding-bottom: 0.5rem; }
+.static-page-container h4 { font-size: 1.2rem; margin-top: 2rem; margin-bottom: 0.5rem; }
+.static-page-container p, .static-page-container li { color: var(--text-muted-color); }
+.static-page-container ul { padding-left: 20px; }
+
+/* ============================================= */
+/* --- MODALES Y FOOTER --- */
+/* ============================================= */
+
+.modal-background { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+.modal-content { background-color: #fff; margin: auto; padding: 2rem; border-radius: var(--border-radius); max-width: 500px; width: 90%; position: relative; box-shadow: var(--shadow-md); }
+.close-button { color: #aaa; position: absolute; top: 10px; right: 20px; font-size: 28px; font-weight: bold; background: none; border: none; cursor: pointer; }
+.close-button:hover, .close-button:focus { color: black; }
+.modal-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+.transparency-details { font-size: 0.85rem; color: var(--text-muted-color); margin-top: 0.75rem; background: var(--background-color); padding: 0.75rem; border-radius: var(--border-radius-soft); }
+
+.main-footer {
+    background-color: #212529; color: rgba(255, 255, 255, 0.8);
+    padding: 3rem 1rem 0; margin-top: auto; flex-shrink: 0;
+}
+.footer-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 2.5rem; padding-bottom: 2.5rem; text-align: center; }
+.footer-title { font-size: 1.2rem; font-weight: 600; color: white; margin-bottom: 1rem; }
+.footer-section.links ul { list-style: none; padding: 0; }
+.footer-section.links a { color: inherit; text-decoration: none; }
+.footer-section.links a:hover { color: white; text-decoration: underline; }
+.footer-bottom { padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.9rem; }
+
+/* ============================================= */
+/* --- SECCIÓN DE PATROCINADORES (ANIMADO) --- */
+/* ============================================= */
+/* ============================================= */
+/* --- SECCIÓN DE PATROCINADORES (INTELIGENTE) --- */
+/* ============================================= */
+@keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.sponsors-section-v2 {
+    background: var(--background-color);
+    padding: 4rem 0;
+    margin-top: 3rem;
+}
+
+.sponsors-header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 2.5rem;
+    padding: 0 1rem;
+}
+
+.sponsors-title-v2 { font-size: 2rem; font-weight: 700; color: var(--text-color); margin-bottom: 1rem; }
+.sponsors-subtitle-v2 { font-size: 1.1rem; color: var(--text-muted-color); line-height: 1.8; }
+.sponsors-cta { text-align: center; margin-top: 3rem; }
+.sponsors-cta .btn { font-size: 1.1rem; padding: 14px 32px; }
+.no-sponsors-message { width: 100%; text-align: center; padding: 2rem; color: var(--text-muted-color); }
+
+.sponsors-carousel-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden; /* Previene que el contenido se desborde */
+}
+
+/* Escondemos los efectos de degradado por defecto */
+.sponsors-carousel-wrapper::before,
+.sponsors-carousel-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 100px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0; /* Ocultos por defecto */
+    transition: opacity 0.3s ease-in-out;
+}
+
+/* Mostramos los degradados SOLO cuando la clase .scrolling está presente */
+.sponsors-carousel-wrapper.scrolling::before,
+.sponsors-carousel-wrapper.scrolling::after {
+    opacity: 1;
+}
+
+.sponsors-carousel-wrapper::before {
+    left: 0;
+    background: linear-gradient(to right, var(--background-color), transparent);
+}
+
+.sponsors-carousel-wrapper::after {
+    right: 0;
+    background: linear-gradient(to left, var(--background-color), transparent);
+}
+
+/* Estilos por defecto para el contenedor (estático y centrado) */
+.sponsors-scroll-container {
+    display: flex;
+    justify-content: center; /* Centra los logos horizontalmente */
+    flex-wrap: wrap;
+    gap: 1.5rem; /* Espacio entre los logos estáticos */
+    padding: 0 1rem;
+}
+
+/* Estilos que se aplican SOLO cuando hay la clase .scrolling */
+.sponsors-carousel-wrapper.scrolling .sponsors-scroll-container {
+    justify-content: flex-start; /* Resetea la justificación para el scroll */
+    flex-wrap: nowrap;
+    width: fit-content; /* Crítico para la animación */
+    padding: 0;
+    gap: 0; /* Sin espacio para que el scroll sea fluido */
+    /* La animación se aplica desde el script JS */
+}
+
+.sponsors-carousel-wrapper.scrolling .sponsors-scroll-container:hover {
+    animation-play-state: paused;
+}
+
+.sponsor-card {
+    background-color: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    width: 200px;
+    height: 120px;
+    transition: all var(--transition-speed) ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0; /* Previene que las tarjetas se encojan */
+}
+
+/* Añadimos margen a las tarjetas solo cuando se están deslizando */
+.sponsors-carousel-wrapper.scrolling .sponsor-card {
+    margin: 0 1rem;
+}
+
+.sponsor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.sponsor-card img {
+    max-width: 100%;
+    max-height: 70px;
+    height: auto;
+    opacity: 0.8;
+    transition: all var(--transition-speed) ease;
+}
+
+.sponsor-card:hover img {
+    opacity: 1;
+}
+
+/* ============================================= */
+/* --- NUEVAS FUNCIONES Y MEJORAS --- */
+/* ============================================= */
+.badges-list-container { background-color: var(--surface-color); border-radius: var(--border-radius); border: 1px solid var(--border-color); overflow: hidden; }
+.badge-list-item { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem; border-bottom: 1px solid var(--border-color); }
+.badge-list-item:last-child { border-bottom: none; }
+.badge-list-icon i { font-size: 1.8rem; color: var(--primary-color); width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: var(--primary-color-light); }
+.badge-list-info h4 { margin: 0 0 0.25rem; font-size: 1.05rem; font-weight: 600; }
+.badge-list-info p { margin: 0; color: var(--text-muted-color); font-size: 0.9rem; }
+.campaign-story { background: var(--surface-color); padding: 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); margin-top: 2rem; }
+.campaign-story h3 { font-size: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; }
+.btn-donate { padding: 1rem; font-size: 1.2rem; width: 100%; margin-top: 1.5rem; }
+.campaign-tabs-container { margin-top: 3rem; background: var(--surface-color); border-radius: var(--border-radius); border: 1px solid var(--border-color); overflow: hidden; }
+.recommended-section { margin-top: 3rem; }
+.image-slider-container { position: relative; overflow: hidden; border-radius: var(--border-radius); box-shadow: var(--shadow-sm); }
+.image-slider-container .slide { display: none; }
+.image-slider-container .slide.active { display: block; }
+.slider-control { position: absolute; top: 50%; transform: translateY(-50%); background-color: rgba(0,0,0,0.4); color: white; padding: 0.5rem 1rem; border-radius: 50%; cursor: pointer; user-select: none; transition: background-color 0.2s ease; }
+.slider-control:hover { background-color: rgba(0,0,0,0.7); }
+.slider-control.prev { left: 10px; }
+.slider-control.next { right: 10px; }
+.organizer-info { display: flex; align-items: center; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--border-color); }
+.avatar-lg { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+.organizer-info h4 { margin: 0; font-weight: 600; }
+.donation-summary { padding: 1.5rem 0 0; }
+.donation-stats { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;}
+.amount-raised { font-size: 1.8rem; font-weight: 700; color: var(--primary-color); }
+
+/* ============================================= */
+/* --- DASHBOARD DE ORGANIZADOR --- */
+/* ============================================= */
+.dashboard-header { margin-bottom: 2rem; }
+.dashboard-header h2 { font-size: 2rem; font-weight: 700; }
+.stats-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 2.5rem; }
+.stat-card { background-color: var(--surface-color); border-radius: var(--border-radius); padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; border: 1px solid var(--border-color); }
+.stat-card .stat-icon i { font-size: 1.8rem; color: var(--primary-color); width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background-color: var(--primary-color-light); }
+.stat-info h4 { font-size: 1rem; color: var(--text-muted-color); font-weight: 500; margin: 0 0 0.25rem; }
+.stat-info .stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+.stat-card.main-balance { background: linear-gradient(135deg, var(--primary-color), var(--primary-color-dark)); color: white; }
+.stat-card.main-balance .stat-icon i, .stat-card.main-balance .stat-info h4, .stat-card.main-balance .stat-description { color: white; opacity: 0.9; }
+.stat-card.main-balance .stat-icon { background-color: rgba(255,255,255,0.2); }
+.campaign-management-list .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.campaign-management-list h3 { font-size: 1.5rem; }
+.campaign-list-cards { display: flex; flex-direction: column; gap: 1rem; }
+.campaign-manage-card { background-color: var(--surface-color); border-radius: var(--border-radius-soft); padding: 1rem 1.5rem; display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; border: 1px solid var(--border-color); }
+.campaign-card-info .campaign-title { font-weight: 600; color: var(--text-color); }
+.campaign-card-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.8rem; color: var(--text-muted-color); margin-top: 0.5rem; }
+.campaign-card-progress { display: none; }
+.progress-bar-container.small { height: 6px; }
+.campaign-card-actions { display: flex; gap: 0.5rem; }
+.campaign-card-actions .btn-sm { width: 40px; height: 40px; padding: 0; font-size: 1rem; }
+
+/* ============================================= */
+/* --- MENÚ MÓVIL (PANEL LATERAL) --- */
+/* ============================================= */
+.mobile-nav-panel {
+    position: fixed; top: 0; right: -300px; width: 280px; height: 100%;
+    background: var(--surface-color); z-index: 2000;
+    transition: transform 0.3s ease-in-out;
+    padding: 2rem 1rem;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; gap: 1rem;
+}
+.mobile-nav-panel.active { transform: translateX(-300px); }
+.mobile-nav-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); z-index: 1999;
+    opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
+}
+.mobile-nav-overlay.active { opacity: 1; visibility: visible; }
+.mobile-nav-panel .navbar-nav,
+.mobile-nav-panel .navbar-actions,
+.mobile-nav-panel .user-dropdown-links {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 0.5rem; width: 100%;
+}
+.mobile-nav-panel .btn { width: 100%; justify-content: center; margin-top: 0.5rem;}
+.mobile-nav-panel a {
+    font-size: 1.1rem;
+    padding: 0.75rem;
+    color: var(--text-color);
+    width: 100%;
+    border-radius: var(--border-radius-soft);
+}
+.mobile-nav-panel a:hover {
+    background-color: var(--background-color);
+}
+.mobile-nav-panel .dropdown-divider { border-top: 1px solid var(--border-color); width: 100%; margin: 0.5rem 0; }
+
+/* ============================================= */
+/* --- MEDIA QUERIES --- */
+/* ============================================= */
+@media (max-width: 767px) {
+    .navbar-container .navbar-nav,
+    .navbar-container .navbar-actions { display: none; }
+    .mobile-menu-icon { display: block; }
+}
+
+@media (min-width: 768px) {
+    .container { padding: 0 2rem; margin: 2.5rem auto; }
+    .form-container, .auth-container { padding: 2.5rem; }
+    .navbar-nav { display: flex; }
+    .navbar-actions { display: flex; }
+    .user-avatar-button span { display: inline; }
+    .mobile-menu-icon { display: none; }
+    .post-grid { grid-template-columns: repeat(2, 1fr); }
+    #filter-form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+    .footer-container { grid-template-columns: 2fr 1fr 1fr; text-align: left; }
+    .settings-layout { flex-direction: row; align-items: flex-start; gap: 2rem; }
+    .settings-sidebar { flex: 0 0 240px; }
+    .settings-sidebar nav { flex-direction: column; border-bottom: none; overflow-x: visible; }
+    .anuncio-container { grid-template-columns: 2fr 1fr; }
+    .campaign-actions { grid-template-columns: 1fr 1fr; }
+    .profile-header { flex-direction: row; text-align: left; padding: 2rem; }
+    .profile-info h1 { justify-content: flex-start; }
+    .profile-stats, .profile-actions { justify-content: flex-start; }
+.profile-actions {
+        flex-direction: row;
+        width: 100%; /* Ocupa todo el ancho disponible */
+        max-width: none;
+        justify-content: center; /* ¡Esta es la clave! Centra los botones */
+        margin-top: 1.5rem;
+        margin-bottom: 0; /* Ajuste para escritorio */
+    }    .profile-avatar { margin-right: 2rem; margin-bottom: 0; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-card.main-balance { grid-column: 1 / -1; }
+    .campaign-manage-card { grid-template-columns: 2fr 1fr auto; }
+    .campaign-card-progress { display: block; }
+}
+
+@media (min-width: 992px) {
+    .anuncio-container { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.5fr); }
+    .anuncio-sidebar .anuncio-info-card { position: sticky; top: 90px; }
+}
+
+@media (min-width: 1024px) {
+    .post-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+
+/* ================================================= */
+/* --- CSS ADICIONAL PARA DETALLE DE CAMPAÑA (MEJORADO) --- */
+/* ================================================= */
+
+/* --- Contenedor Principal de Pestañas --- */
+.campaign-tabs-container {
+    margin-top: 3rem;
+    background: var(--surface-color);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+/* --- Barra de Pestañas (Scrollable en móvil) --- */
+.campaign-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border-color);
+    overflow-x: auto; /* Permite scroll horizontal en móvil */
+    -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+}
+/* Ocultar la barra de scroll visualmente */
+.campaign-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.campaign-tabs .tab-link {
+    padding: 1rem 1.25rem; /* Más espacio para tocar */
+    margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+    font-weight: 600; /* Letra más legible */
+    color: var(--text-muted-color);
+    white-space: nowrap; /* Evita que el texto se parta */
+    flex-shrink: 0; /* Evita que los botones se encojan */
+    font-size: 1rem;
+}
+
+.campaign-tabs .tab-link .badge {
+    background-color: var(--border-color);
+    color: var(--text-muted-color);
+    margin-left: 0.5rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.campaign-tabs .tab-link.active {
+    border-bottom-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.campaign-tabs .tab-link.active .badge {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* --- Contenido de las Pestañas --- */
+.tab-content {
+    padding: 1rem;
+}
+
+@media (min-width: 768px) {
+    .tab-content {
+        padding: 1.5rem 2rem;
+    }
+}
+
+/* --- Estilo de Comentarios Mejorado --- */
+.comment-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.comment-item:last-child {
+    border-bottom: none;
+}
+.comment-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.comment-content strong a {
+    font-size: 1rem;
+    color: var(--text-color);
+}
+.comment-content p {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-muted-color);
+}
+.comment-content small {
+    font-size: 0.85rem;
+    color: var(--text-muted-color);
+}
+.comment-form, .update-form {
+    margin-bottom: 2rem;
+}
+
+/* --- Estilo de Actualizaciones Mejorado --- */
+.update-item {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: #fdfdfd;
+    border-left: 4px solid var(--primary-color-light);
+}
+.update-item:first-of-type {
+    border-top: 1px solid var(--border-color);
+}
+.update-item p {
+    white-space: pre-wrap;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+.update-item small {
+    color: var(--text-muted-color);
+    font-weight: 500;
+}
+
+
+/* --- Mejoras Layout Detalle de Campaña --- */
+.anuncio-info {
+    background-color: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+}
+.anuncio-info h1 {
+    font-size: 1.8rem; /* Título ligeramente más pequeño y manejable en móvil */
+}
+
+@media (min-width: 768px) {
+    .anuncio-info {
+        padding: 2rem;
+    }
+    .anuncio-info h1 {
+        font-size: 2rem;
+    }
+}
+
+
+
+
+/* ============================================= */
+/* --- ESTILOS PARA PÁGINA "MIS DONACIONES" --- */
+/* ============================================= */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+.page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.page-header p {
+    font-size: 1.1rem;
+    color: var(--text-muted-color);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.donations-summary-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background-color: var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+}
+.summary-item {
+    background-color: var(--surface-color);
+    padding: 1.5rem;
+    text-align: center;
+}
+.summary-item .summary-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1.2;
+}
+.summary-item .summary-label {
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+}
+
+@media (min-width: 768px) {
+    .donations-summary-card {
+        grid-template-columns: repeat(3, 1fr);
+   }
+}
+
+.donations-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.donation-history-card {
+    background-color: var(--surface-color);
+    border-radius: var(--border-radius-soft);
+    border: 1px solid var(--border-color);
+    padding: 1.25rem 1.5rem;
+    transition: all var(--transition-speed) ease;
+}
+.donation-history-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-main-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.card-main-info .campaign-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-color);
+}
+.card-main-info .campaign-title:hover {
+    color: var(--primary-color);
+}
+
+.card-main-info .donation-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.card-meta-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.card-meta-info span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .card-main-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+   }
+    .card-meta-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+   }
+    .card-main-info .donation-amount {
+        font-size: 1.25rem;
+   }
+}
+
+
+
+
+
+/* --- ESTILOS PARA COMENTARIOS ANIDADOS --- */
+.comment-replies {
+    margin-top: 1rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--border-color);
+}
+.reply-btn {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-left: 1rem;
+    color: var(--text-muted-color);
+}
+.reply-btn:hover {
+    color: var(--primary-color);
+}
+.reply-form-container {
+    margin-top: 1rem;
+}
+.reply-form-container form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+.reply-form-container .btn-sm {
+    padding: 8px 16px;
+    font-size: 0.8rem;
+}
+
+
+/* ============================================= */
+/* --- ESTILOS PARA FEEDBACK DE BOTÓN COPIAR --- */
+/* ============================================= */
+#copy-link-btn.copied {
+    background-color: var(--success-color);
+    color: white;
+    border-color: var(--success-color);
+    cursor: default;
+}
+#copy-link-btn.copied:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+}
+
+
+
+
+
+/* ... (todo el código CSS anterior) */
+
+/* ============================================= */
+/* --- ESTILOS PARA METADATOS DE PERFIL PÚBLICO --- */
+/* ============================================= */
+
+.profile-meta-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-meta-info .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted-color);
+    font-size: 0.95rem;
+}
+
+.profile-meta-info .social-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    transition: transform 0.2s ease;
+}
+.social-icon:hover {
+    transform: scale(1.1);
+}
+
+.social-icon.facebook { background-color: #1877F2; }
+.social-icon.instagram { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); }
+.social-icon.twitter { background-color: #1DA1F2; }
+
+
+@media (min-width: 768px) {
+    .profile-meta-info {
+        flex-direction: row;
+        justify-content: flex-start; /* Alinea a la izquierda en escritorio */
+    }
+}
+
+
+
+
+
+
+/* Bloques del sistema visual que Deuda Mango sigue usando. */
+
+/* ============================================= */
+/* --- ESTILOS PARA PÁGINA "MIS DONACIONES" --- */
+/* ============================================= */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+.page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.page-header p {
+    font-size: 1.1rem;
+    color: var(--text-muted-color);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.donations-summary-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background-color: var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+}
+.summary-item {
+    background-color: var(--surface-color);
+    padding: 1.5rem;
+    text-align: center;
+}
+.summary-item .summary-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1.2;
+}
+.summary-item .summary-label {
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+}
+
+@media (min-width: 768px) {
+    .donations-summary-card {
+        grid-template-columns: repeat(3, 1fr);
+   }
+}
+
+.donations-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.donation-history-card {
+    background-color: var(--surface-color);
+    border-radius: var(--border-radius-soft);
+    border: 1px solid var(--border-color);
+    padding: 1.25rem 1.5rem;
+    transition: all var(--transition-speed) ease;
+}
+.donation-history-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-main-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.card-main-info .campaign-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-color);
+}
+.card-main-info .campaign-title:hover {
+    color: var(--primary-color);
+}
+
+.card-main-info .donation-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.card-meta-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.card-meta-info span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .card-main-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+   }
+    .card-meta-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+   }
+    .card-main-info .donation-amount {
+        font-size: 1.25rem;
+   }
+}
+
+
+
+
+/* ============================================= */
+/* --- ESTILOS PARA TARJETAS DE DONACIONES --- */
+/* ============================================= */
+
+.donations-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.donation-history-card {
+    background-color: var(--surface-color);
+    border-radius: var(--border-radius-soft);
+    border: 1px solid var(--border-color);
+    padding: 1.25rem 1.5rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.card-main-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.card-main-info .campaign-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-color);
+}
+.card-main-info .campaign-title:hover {
+    color: var(--primary-color);
+}
+
+.card-main-info .donation-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.card-meta-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.card-meta-info span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .card-main-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+   }
+    .card-meta-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+   }
+    .card-main-info .donation-amount {
+        font-size: 1.25rem;
+   }
+}
+
+
+/* --- MEJORA VISUAL PARA META EN TARJETAS --- */
+.stats-text .amount-raised {
+    font-size: 0.9rem; /* Ajusta el tamaño general de la línea */
+}
+.stats-text .amount-raised strong {
+    font-size: 1.05rem; /* El monto recaudado sigue siendo el protagonista */
+    color: var(--text-color);
+    font-weight: 700;
+}
+.stats-text .goal-text {
+    color: var(--text-muted-color); /* Un color más suave */
+    font-size: 0.8rem; /* Texto más pequeño para la meta */
+}
+
+.badge.status-pending_verification { background-color: #36b9cc; color: white; }
+
+
+
+/* ============================================= */
+/* --- OCULTAR INPUT DE ARCHIVO POR DEFECTO --- */
+/* ============================================= */
+
+.file-input-hidden {
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+}
+
+.file-input-label {
+    cursor: pointer;
+}
+
+
+
+
+/* --- ESTILOS PARA AVISO DE ESTADO (OVERLAY SOBRE IMAGEN) --- */
+
+.campaign-card {
+    position: relative; /* Necesario para posicionar el overlay */
+    overflow: hidden;
+}
+
+/* El contenedor del overlay, posicionado sobre la imagen */
+.campaign-status-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 220px; /* IMPORTANTE: Ajusta esto a la altura exacta de tu .campaign-card-image */
+    background-color: rgba(0, 0, 0, 0.7); /* Fondo oscuro semitransparente */
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 2; /* Encima de la imagen */
+    opacity: 0; /* Oculto por defecto */
+    transition: opacity 0.3s ease;
+    pointer-events: none; /* No interfiere con clics */
+    box-sizing: border-box;
+    /* Mantiene bordes redondeados si la tarjeta los tiene arriba */
+    border-top-left-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius);
+}
+
+/* Mostrar overlay solo si la tarjeta tiene la clase de estado */
+.campaign-card.status-pending_verification .campaign-status-overlay,
+.campaign-card.status-pending .campaign-status-overlay,
+.campaign-card.status-rejected .campaign-status-overlay {
+    opacity: 1; /* Hacer visible */
+}
+
+.campaign-status-overlay .badge {
+    font-size: 0.9rem;
+    padding: .4em .9em;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+    color: white; /* Color texto blanco por defecto */
+}
+
+/* Colores específicos de badges sobre fondo oscuro */
+.campaign-status-overlay .badge.status-pending_verification { background-color: #36b9cc; }
+.campaign-status-overlay .badge.status-pending { background-color: #f6c23e; color: #5a5c69; } /* Amarillo con texto oscuro */
+.campaign-status-overlay .badge.status-rejected { background-color: #e74a3b; }
+
+.campaign-status-overlay p {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.95); /* Texto blanco casi opaco */
+    margin: 0;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+.campaign-status-overlay i {
+    margin-right: 0.4em;
+}
+
+/* --- Fin de estilos para overlay --- */
+
+
+/* Estilos para Insignias */
+.badges-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+.badge-card-item {
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: transform 0.2s;
+}
+.badge-card-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    border-color: var(--primary-color);
+}
+.badge-icon-circle {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, #FFD700, #FFA500); /* Dorado */
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 1.8rem; color: white;
+    box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+}
+.badge-card-item h4 { font-size: 0.95rem; margin-bottom: 0.5rem; font-weight: 700; }
+.badge-card-item p { font-size: 0.8rem; color: #777; line-height: 1.4; margin: 0; }
+
+.no-badges-state {
+    text-align: center; padding: 3rem;
+    background: #f9f9f9; border-radius: 12px;
+    grid-column: 1 / -1;
+}
+/* ============================================= */
+/* --- DEUDA MANGO: identidad, utilidades y móvil --- */
+/* ============================================= */
+:root { --leaf-color: #2F7D32; --whatsapp: #25D366; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text-muted-color); }
+.text-leaf { color: var(--leaf-color); }
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: .35rem; }
+.mb-2 { margin-bottom: .75rem; }
+.mb-3 { margin-bottom: 1rem; }
+.mb-4 { margin-bottom: 1.5rem; }
+.mt-2 { margin-top: .75rem; }
+.mt-3 { margin-top: 1rem; }
+.small { font-size: .9rem; }
+.brand-link { display: flex; align-items: center; gap: .55rem; color: inherit; font-weight: 700; font-size: 1.25rem; }
+.brand-mark { width: 36px; height: 36px; display: inline-flex; }
+.hero-landing {
+    background: linear-gradient(135deg, #F0A202 0%, #C56A00 100%);
+    color: white; padding: 3.2rem 1rem 3.5rem; text-align: center;
+    border-radius: 0 0 50% 50% / 18px; margin-bottom: 1.5rem; position: relative; overflow: hidden;
+}
+.hero-landing::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: url('https://www.transparenttextures.com/patterns/cubes.png'); opacity: .12;
+}
+.hero-landing > * { position: relative; }
+.hero-title { font-size: 2.1rem; font-weight: 800; margin-bottom: .6rem; line-height: 1.2; }
+.hero-subtitle { font-size: 1.05rem; opacity: .95; max-width: 680px; margin: 0 auto 1.4rem; }
+.hero-buttons { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+.btn-hero { padding: .9rem 1.4rem; font-size: 1rem; border-radius: 50px; font-weight: 700; }
+.btn-hero-primary { background: white; color: var(--primary-color-dark); }
+.btn-hero-outline { border: 2px solid white; color: white; background: transparent; }
+.btn-hero:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,.18); }
+.btn-whatsapp { background: var(--whatsapp); color: #fff; }
+.btn-whatsapp:hover { background: #1dae52; color: #fff; }
+.btn-leaf { background: var(--leaf-color); color: #fff; }
+.btn-leaf:hover { background: #256628; color: #fff; }
+.queue-pill, .chip {
+    display: inline-flex; align-items: center; gap: .35rem;
+    background: var(--primary-color-light); color: var(--primary-color-dark);
+    font-weight: 700; border-radius: 999px; padding: .3rem .75rem; font-size: .9rem;
+}
+.chip-green { background: #e8f6ec; color: var(--leaf-color); }
+.chip-muted { background: #eee; color: var(--text-muted-color); font-weight: 600; }
+.beneficiary-card { background: var(--surface-color); border-radius: var(--border-radius); box-shadow: var(--shadow-md); overflow: hidden; border: 1px solid var(--border-color); }
+.anuncio-media.beneficiary-card { display: flex; flex-direction: column; }
+.reference-image { width: 100%; aspect-ratio: 4 / 3; max-height: 460px; object-fit: cover; background: #fff8ee; }
+.anuncio-media .reference-image { flex: 1 1 auto; width: 100%; height: 100%; min-height: 260px; max-height: none; aspect-ratio: auto; object-fit: cover; }
+.reference-fallback { min-height: 180px; display: grid; place-items: center; padding: 1.5rem; text-align: center; color: var(--text-muted-color); background: var(--primary-color-light); }
+.alias-card { background: var(--primary-color-light); border: 2px dashed var(--primary-color); border-radius: 12px; padding: 1.1rem; text-align: center; margin: 1rem 0; }
+.alias-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted-color); display: block; margin-bottom: .35rem; }
+.alias-value { font-size: 1.7rem; font-weight: 800; display: block; margin-bottom: .7rem; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.btn-copy { background: white; border: 1px solid var(--border-color); color: var(--text-color); padding: .5rem 1.1rem; border-radius: 50px; cursor: pointer; font-weight: 600; }
+.btn-copy.copied { background: var(--success-color); color: white; border-color: var(--success-color); }
+.donation-presets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.donation-presets .amount-btn { width: 100%; min-height: 48px; }
+.progress-lg { height: 14px; }
+.progress-lg .progress-bar { border-radius: 50px; }
+.condition-box { background: #fff; border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 12px; padding: 1rem 1.1rem; }
+.condition-box ol { margin: .5rem 0 0 1.1rem; color: var(--text-muted-color); }
+.feature-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.feature-card { background: var(--surface-color); padding: 1.25rem; border-radius: 15px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); }
+.feature-card i { font-size: 1.6rem; color: var(--primary-color); }
+.history-list { display: flex; flex-direction: column; gap: .75rem; }
+.history-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.mini-stat { background: var(--surface-color); border-radius: 12px; padding: .9rem; border: 1px solid var(--border-color); }
+.mini-stat strong { display: block; font-size: 1.05rem; }
+.check-line { display: flex; gap: .6rem; align-items: flex-start; }
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.mobile-sticky-cta { display: none; }
+.goal-banner { background: #e8f6ec; color: #1e6b32; border-radius: 12px; padding: .8rem 1rem; font-weight: 600; }
+.section-title { font-size: 1.45rem; font-weight: 700; margin: 2rem 0 1rem; }
+.pager { display: flex; gap: .5rem; justify-content: center; margin-top: 1rem; }
+@media (min-width: 480px) { .donation-presets { grid-template-columns: repeat(4, 1fr); } }
+.step-item { display: flex; align-items: center; gap: 1.5rem; margin: 1.5rem 0; }
+.step-number { font-size: 2.4rem; font-weight: 800; color: #f0d7b0; line-height: 1; }
+.step-text h3 { margin-bottom: .35rem; }
+@media (min-width: 768px) {
+    .hero-title { font-size: 2.8rem; }
+    .step-item { text-align: left; flex-direction: row; }
+    .step-number { font-size: 3rem; }
+    .feature-grid { grid-template-columns: repeat(4, 1fr); }
+    .stat-row { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 767px) {
+    .mobile-sticky-cta {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        gap: .5rem; padding: .7rem .8rem calc(.7rem + env(safe-area-inset-bottom));
+        background: #fff; box-shadow: 0 -4px 18px rgba(0,0,0,.08);
+    }
+    .mobile-sticky-cta .btn { flex: 1; min-height: 48px; }
+    button.mobile-menu-icon { background: none; border: 0; padding: 0; }
+    .step-item { flex-direction: column; text-align: center; gap: 1rem; }
+    body.has-sticky { padding-bottom: 92px; }
+    .form-control, .btn { min-height: 48px; }
+}

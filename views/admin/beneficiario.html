@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <p><a href="/admin/beneficiarios">Volver a la lista</a></p>
+        <h1 class="h3"><%= person.queueNumber ? '#' + formatQueue(person.queueNumber) + ' ' : '' %><%= person.displayName %></h1>
+        <p><%= statusLabel(person.status) %> · <%= formatGs(progress.raised) %> de <%= formatGs(progress.goal) %> · aportes <%= formatGs(progress.donations) %> · fondo <%= formatGs(progress.solidarity) %></p>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card shadow mb-4"><div class="card-body">
+                    <form action="/admin/beneficiarios/<%= person._id %>" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3"><label class="form-label">Nombre</label><input class="form-control" name="displayName" value="<%= person.displayName %>" required></div>
+                        <div class="mb-3"><label class="form-label">Meta / deuda (Gs.)</label><input class="form-control" name="debtAmount" value="<%= person.debtAmount %>" required></div>
+                        <div class="mb-3"><label class="form-label">Alias de Mango</label><input class="form-control" name="mangoAlias" value="<%= person.mangoAlias %>" required></div>
+                        <div class="mb-3"><label class="form-label">Teléfono privado</label><input class="form-control" name="contactPhone" value="<%= person.contactPhone || '' %>"></div>
+                        <div class="mb-3"><label class="form-label">Notas internas</label><textarea class="form-control" name="adminNotes" rows="2"><%= person.adminNotes || '' %></textarea></div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="referenceImagePublic" value="1" id="pub" <%= person.referenceImagePublic ? 'checked' : '' %>>
+                            <label class="form-check-label" for="pub">Mostrar la imagen de referencia en la página pública mientras esté en turno</label>
+                        </div>
+                        <div class="mb-3"><label class="form-label">Reemplazar captura</label><input class="form-control" type="file" name="reference" accept="image/jpeg,image/png,image/webp"></div>
+                        <button class="btn btn-primary" type="submit">Guardar</button>
+                    </form>
+                </div></div>
+                <% if (person.status === 'active' || person.status === 'waiting') { %>
+                    <form action="/admin/beneficiarios/<%= person._id %>/retirar" method="POST" class="card shadow mb-4"><div class="card-body">
+                        <h2 class="h6">Sacar de la fila</h2>
+                        <input class="form-control mb-2" name="reason" placeholder="Motivo" required minlength="5">
+                        <button class="btn btn-outline-danger" type="submit">Retirar</button>
+                    </div></form>
+                <% } %>
+            </div>
+            <div class="col-lg-5">
+                <div class="card shadow mb-3"><div class="card-body">
+                    <h2 class="h6">Captura de la deuda</h2>
+                    <img class="img-fluid rounded" src="<%= fileLink('referencia', person._id, person.referenceImageUrl) %>" alt="Captura">
+                </div></div>
+                <% if (enrollment) { %>
+                    <div class="card shadow mb-3"><div class="card-body">
+                        <h2 class="h6">Inscripción <%= formatGs(enrollment.amount) %> · <%= statusLabel(enrollment.status) %></h2>
+                        <img class="img-fluid rounded" src="<%= fileLink('inscripcion', enrollment._id, enrollment.proofImageUrl) %>" alt="Comprobante de inscripción">
+                    </div></div>
+                <% } %>
+                <% if (cancellation) { %><div class="card shadow mb-3"><div class="card-body"><h2 class="h6">Cancelación</h2><p class="mb-0">Pago <%= formatGs(cancellation.paymentMade) %>. <%= cancellation.notes %></p></div></div><% } %>
+                <% if (refund) { %><div class="card shadow mb-3"><div class="card-body"><h2 class="h6">Reintegro verificado</h2><p class="mb-0">Recibido <%= formatGs(refund.amountReceived) %>. A la siguiente <%= formatGs(refund.solidarityShare) %>. Reserva <%= formatGs(refund.reserveShare) %>.</p></div></div><% } %>
+            </div>
+        </div>
+        <h2 class="h5 mt-3">Aportes de esta persona</h2>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Fecha</th><th>Monto</th><th>Estado</th><th>Origen</th><th></th></tr></thead>
+            <tbody>
+            <% donations.forEach(function (d) { %>
+                <tr>
+                    <td data-label="Fecha"><%= formatDate(d.createdAt) %></td>
+                    <td data-label="Monto"><%= formatGs(d.amount) %></td>
+                    <td data-label="Estado"><%= statusLabel(d.status) %></td>
+                    <td data-label="Origen"><%= d.source %></td>
+                    <td data-label=""><% if (d.proofImageUrl) { %><button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#proofModal" data-image-url="<%= fileLink('donacion', d._id, d.proofImageUrl) %>">Ver</button><% } %></td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

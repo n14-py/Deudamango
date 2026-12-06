@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="static-page-container">
+        <h1>Preguntas</h1>
+        <h2>¿Tengo que registrarme?</h2>
+        <p>No. Podés mirar, colaborar o pedir un lugar sin cuenta.</p>
+        <h2>¿El aporte se acredita al instante?</h2>
+        <p>No. Subís el comprobante y suma a la meta cuando la administración lo confirma.</p>
+        <h2>¿La inscripción de <%= formatGs(siteConfig.enrollmentFee) %> paga la deuda?</h2>
+        <p>No. Queda registrada aparte y entra al fondo solidario solo si la solicitud se aprueba.</p>
+        <h2>¿Mango devuelve la plata?</h2>
+        <p>Esta plataforma no lo da por hecho. El reintegro se anota únicamente cuando alguien de la administración verifica el monto que llegó.</p>
+        <h2>¿Qué pasa con el 50%?</h2>
+        <p>De ese monto verificado, la mitad se asigna a la siguiente persona de la fila. La otra mitad queda en el fondo. Si todavía no hay siguiente, el 50% espera en el fondo.</p>
+        <h2>¿Cómo invito a otras personas?</h2>
+        <p>El botón de WhatsApp abre un mensaje listo para reenviar a 5 contactos. El envío lo hacés vos.</p>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

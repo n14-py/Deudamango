@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <h1 class="h3 mb-3">Beneficiarios</h1>
+        <form class="row g-2 mb-3" method="GET">
+            <div class="col-md-4"><input class="form-control" name="q" value="<%= query.q || '' %>" placeholder="Buscar por nombre"></div>
+            <div class="col-md-4">
+                <select class="form-select" name="estado">
+                    <option value="">Todos</option>
+                    <% ['pending','waiting','active','completed','rejected','retirado'].forEach(function (estado) { %>
+                        <option value="<%= estado %>" <%= query.estado === estado ? 'selected' : '' %>><%= statusLabel(estado) %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary" type="submit">Filtrar</button></div>
+        </form>
+        <div class="card shadow"><div class="card-body"><div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Número</th><th>Nombre</th><th>Meta</th><th>Juntado</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                <% if (!items.length) { %><tr><td colspan="6" class="text-center p-4">No hay resultados.</td></tr><% } %>
+                <% items.forEach(function (person) { const p = progressOf(person); %>
+                    <tr>
+                        <td data-label="Número"><%= person.queueNumber ? '#' + formatQueue(person.queueNumber) : '—' %></td>
+                        <td data-label="Nombre"><%= person.displayName %></td>
+                        <td data-label="Meta"><%= formatGs(person.debtAmount) %></td>
+                        <td data-label="Juntado"><%= formatGs(p.raised) %></td>
+                        <td data-label="Estado"><%= statusLabel(person.status) %></td>
+                        <td data-label=""><a class="btn btn-sm btn-outline-primary" href="/admin/beneficiarios/<%= person._id %>">Abrir</a></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex gap-2">
+            <% if (page > 1) { %><a class="btn btn-outline-secondary btn-sm" href="?page=<%= page - 1 %>&estado=<%= query.estado || '' %>&q=<%= query.q || '' %>">Anterior</a><% } %>
+            <% if (page < totalPages) { %><a class="btn btn-outline-secondary btn-sm" href="?page=<%= page + 1 %>&estado=<%= query.estado || '' %>&q=<%= query.q || '' %>">Siguiente</a><% } %>
+        </div>
+        </div></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<header class="main-header">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a class="brand-link" href="/">
+                <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+                    <rect width="64" height="64" rx="16" fill="#FFF4E0"/>
+                    <path d="M34 10c8 6 10 10 8 16-6-2-12-1-16 3 8-10 6-16 8-19z" fill="#2F7D32"/>
+                    <ellipse cx="32" cy="38" rx="16" ry="18" fill="#F0A202"/>
+                </svg>
+                Deuda Mango
+            </a>
+        </div>
+        <nav class="navbar-nav">
+            <a href="/" class="<%= path === '/' ? 'active' : '' %>">Inicio</a>
+            <a href="/historial" class="<%= path === '/historial' ? 'active' : '' %>">Historial</a>
+            <a href="/como-funciona" class="<%= path === '/como-funciona' ? 'active' : '' %>">Cómo funciona</a>
+            <a href="/publicar" class="<%= path === '/publicar' ? 'active' : '' %>">Publicar deuda</a>
+        </nav>
+        <div class="navbar-actions">
+            <% if (currentUser && currentUser.role === 'Admin') { %>
+                <a href="/admin/dashboard" class="btn btn-secondary">Panel</a>
+            <% } %>
+            <a class="btn btn-whatsapp" href="<%= whatsappUrl %>" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Compartir</a>
+            <a class="btn btn-primary" href="/colaborar">Colaborar</a>
+        </div>
+        <button class="mobile-menu-icon" id="mobile-menu-open" aria-label="Abrir menú" type="button">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</header>
+<div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+<nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Menú"></nav>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const openBtn = document.getElementById('mobile-menu-open');
+    const panel = document.getElementById('mobile-nav-panel');
+    const overlay = document.getElementById('mobile-nav-overlay');
+    if (!openBtn || !panel || !overlay) return;
+    const desktopNav = document.querySelector('.main-header .navbar-nav');
+    const actions = document.querySelector('.main-header .navbar-actions');
+    if (desktopNav) panel.appendChild(desktopNav.cloneNode(true));
+    if (actions) panel.appendChild(actions.cloneNode(true));
+    const toggle = () => {
+        panel.classList.toggle('active');
+        overlay.classList.toggle('active');
+    };
+    openBtn.addEventListener('click', toggle);
+    overlay.addEventListener('click', toggle);
+});
+</script>
+<%- include('flash.html') %>

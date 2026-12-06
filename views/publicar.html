@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="form-container" style="max-width: 640px;">
+        <h1 style="font-size:1.6rem;">Quiero publicar mi deuda</h1>
+        <p class="text-muted">La solicitud no se publica sola. Primero leé las condiciones y después cargá los datos y el comprobante de inscripción.</p>
+        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+        <%- include('partials/reglas.html') %>
+        <form action="/publicar" method="POST" enctype="multipart/form-data" class="mt-3">
+            <div class="hp-field">
+                <label for="dm_extra">No completar</label>
+                <input type="text" name="dm_extra" id="dm_extra" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="form-group check-line">
+                <input type="checkbox" id="acepto" name="acepto" value="si" <%= form && form.acepto === 'si' ? 'checked' : '' %> required>
+                <label for="acepto">Leí las condiciones y quiero pedir un lugar en la fila.</label>
+            </div>
+            <div class="form-group">
+                <label for="displayName">Nombre</label>
+                <input class="form-control" id="displayName" name="displayName" required maxlength="80" value="<%= form.displayName || '' %>" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="debtAmount">Monto de la deuda (Gs.)</label>
+                <input class="form-control" id="debtAmount" name="debtAmount" inputmode="numeric" required placeholder="150000" value="<%= form.debtAmount || '' %>">
+                <span class="small text-muted">Sin centavos. Podés escribir 150000 o 150.000.</span>
+            </div>
+            <div class="form-group">
+                <label for="mangoAlias">Tu alias de Mango</label>
+                <input class="form-control" id="mangoAlias" name="mangoAlias" required maxlength="40" value="<%= form.mangoAlias || '' %>" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="contactPhone">WhatsApp de contacto (opcional, no se publica)</label>
+                <input class="form-control" id="contactPhone" name="contactPhone" inputmode="tel" value="<%= form.contactPhone || '' %>" autocomplete="tel">
+            </div>
+            <div class="form-group">
+                <label for="reference">Captura de tu deuda</label>
+                <input class="file-input-hidden" type="file" id="reference" name="reference" accept="image/jpeg,image/png,image/webp" required data-filename="reference-name">
+                <label for="reference" class="btn btn-secondary btn-block file-input-label"><i class="fas fa-camera"></i> Elegir imagen</label>
+                <span id="reference-name" class="small text-leaf"></span>
+            </div>
+
+            <div class="alias-card">
+                <span class="alias-label">Aporte de inscripción, separado de la deuda</span>
+                <span class="alias-value"><%= formatGs(siteConfig.enrollmentFee) %></span>
+                <% if (siteConfig.communityMangoAlias) { %>
+                    <span class="alias-label">Alias de Mango de la comunidad</span>
+                    <span class="alias-value"><%= siteConfig.communityMangoAlias %></span>
+                    <% if (siteConfig.communityMangoHolder) { %><p class="small"><%= siteConfig.communityMangoHolder %></p><% } %>
+                    <button type="button" class="btn-copy" data-copy="<%= siteConfig.communityMangoAlias %>"><i class="far fa-copy"></i> Copiar alias</button>
+                <% } else { %>
+                    <p class="small">El administrador todavía no publicó el alias para la inscripción. Igual podés dejar la solicitud y el comprobante para revisión.</p>
+                <% } %>
+            </div>
+            <div class="form-group">
+                <label for="enrollmentProof">Comprobante de la inscripción</label>
+                <input class="file-input-hidden" type="file" id="enrollmentProof" name="enrollmentProof" accept="image/jpeg,image/png,image/webp" required data-filename="enroll-name">
+                <label for="enrollmentProof" class="btn btn-secondary btn-block file-input-label"><i class="fas fa-upload"></i> Subir comprobante</label>
+                <span id="enroll-name" class="small text-leaf"></span>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Enviar solicitud</button>
+        </form>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

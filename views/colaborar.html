@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="form-container" style="max-width: 520px;">
+        <% if (!active) { %>
+            <h1 style="font-size:1.5rem;">Ahora no hay a quién aportar</h1>
+            <p class="text-muted">Cuando haya una persona en turno, vas a poder transferir a su alias de Mango y subir el comprobante.</p>
+            <a href="/" class="btn btn-primary">Volver al inicio</a>
+        <% } else { %>
+            <p class="text-muted mb-1">Vas a colaborar con</p>
+            <h1 style="font-size:1.45rem; color: var(--primary-color-dark);">#<%= formatQueue(active.queueNumber) %> <%= active.displayName %></h1>
+            <p class="small text-muted">Llevan <%= formatGs(progress.raised) %> de <%= formatGs(progress.goal) %>. El aporte se suma cuando el comprobante se confirma.</p>
+            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+            <div id="step-amount">
+                <p class="text-center" style="font-weight:600;">¿Con cuánto querés ayudar?</p>
+                <div id="amount-display" class="donation-amount-display"><%= formatGs(form.amount || 2000) %></div>
+                <div class="donation-presets">
+                    <% presets.forEach(function (amount) { %>
+                        <button type="button" class="btn btn-secondary amount-btn <%= String(form.amount || 2000) === String(amount) ? 'active-amount' : '' %>" data-amount="<%= amount %>"><%= new Intl.NumberFormat('es-PY').format(amount) %></button>
+                    <% }) %>
+                </div>
+                <div class="form-group mt-3">
+                    <label for="custom-amount">Otro monto</label>
+                    <input class="form-control" id="custom-amount" inputmode="numeric" placeholder="Ej. 15000">
+                </div>
+                <button type="button" id="go-proof" class="btn btn-primary btn-block">Siguiente</button>
+            </div>
+
+            <form id="step-proof" action="/colaborar" method="POST" enctype="multipart/form-data" style="<%= error ? '' : 'display:none' %>">
+                <input type="hidden" name="amount" id="amount" value="<%= form.amount || 2000 %>">
+                <div class="alias-card">
+                    <span class="alias-label">Transferir a este alias de Mango</span>
+                    <span class="alias-value"><%= active.mangoAlias %></span>
+                    <button type="button" class="btn-copy" data-copy="<%= active.mangoAlias %>"><i class="far fa-copy"></i> Copiar alias</button>
+                </div>
+                <p class="text-center">Estás colaborando con <strong id="chosen-amount"><%= formatGs(form.amount || 2000) %></strong></p>
+                <div class="form-group">
+                    <label for="proof">Foto del comprobante</label>
+                    <input class="file-input-hidden" type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp" required data-filename="proof-name">
+                    <label for="proof" class="btn btn-secondary btn-block file-input-label"><i class="fas fa-camera"></i> Subir comprobante</label>
+                    <span id="proof-name" class="small text-leaf"></span>
+                </div>
+                <div class="form-group">
+                    <label for="donorLabel">Nombre para el historial (opcional)</label>
+                    <input class="form-control" id="donorLabel" name="donorLabel" maxlength="40" value="<%= form.donorLabel || '' %>" placeholder="Anónimo si lo dejás vacío">
+                </div>
+                <div class="form-group">
+                    <label for="message">Mensaje corto (opcional)</label>
+                    <textarea class="form-control" id="message" name="message" maxlength="280" rows="2"><%= form.message || '' %></textarea>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Enviar comprobante</button>
+                <button class="btn btn-secondary btn-block mt-2" type="button" id="back-amount" data-keep="1">Cambiar monto</button>
+            </form>
+        <% } %>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const amountInput = document.getElementById('amount');
+    if (!amountInput) return;
+    const display = document.getElementById('amount-display');
+    const chosen = document.getElementById('chosen-amount');
+    const custom = document.getElementById('custom-amount');
+    const format = (n) => new Intl.NumberFormat('es-PY').format(Number(String(n).replace(/[^\d]/g, '')) || 0) + ' Gs';
+    const setAmount = (n) => {
+        const digits = String(n).replace(/[^\d]/g, '');
+        amountInput.value = digits;
+        display.textContent = format(digits);
+        chosen.textContent = format(digits);
+    };
+    document.querySelectorAll('.amount-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.amount-btn').forEach((b) => b.classList.remove('active-amount'));
+            btn.classList.add('active-amount');
+            custom.value = '';
+            setAmount(btn.dataset.amount);
+        });
+    });
+    custom.addEventListener('input', () => {
+        document.querySelectorAll('.amount-btn').forEach((b) => b.classList.remove('active-amount'));
+        setAmount(custom.value);
+    });
+    document.getElementById('go-proof').addEventListener('click', () => {
+        const value = Number(amountInput.value);
+        if (!value || value < 1000) {
+            alert('El aporte mínimo es de Gs. 1.000.');
+            return;
+        }
+        document.getElementById('step-amount').style.display = 'none';
+        document.getElementById('step-proof').style.display = 'block';
+    });
+    document.getElementById('back-amount').addEventListener('click', () => {
+        document.getElementById('step-proof').style.display = 'none';
+        document.getElementById('step-amount').style.display = 'block';
+    });
+});
+</script>
+</body>
+</html>

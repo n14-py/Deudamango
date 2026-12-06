@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<%- include('partials/head.html') %>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+<body class="<%= active ? 'has-sticky' : '' %>">
+<%- include('partials/header.html') %>
+<main>
+    <section class="hero-landing">
+        <h1 class="hero-title">Una deuda a la vez</h1>
+        <p class="hero-subtitle">Deuda Mango junta aportes voluntarios para quien está primero en la fila. No hace falta registrarse.</p>
+        <div class="hero-buttons">
+            <a href="/colaborar" class="btn btn-hero btn-hero-primary">Colaborar</a>
+            <a href="/publicar" class="btn btn-hero btn-hero-outline">Quiero publicar mi deuda</a>
+        </div>
+    </section>
+
+    <div class="container">
+        <% if (!active) { %>
+            <section class="beneficiary-card" style="padding:1.5rem;">
+                <span class="queue-pill">Fila en espera</span>
+                <h2 class="mt-2">Todavía no hay una persona en turno</h2>
+                <p class="text-muted">Cuando se apruebe la primera solicitud, acá vas a ver su nombre, la meta, el alias de Mango y la imagen de referencia.</p>
+                <a href="/publicar" class="btn btn-primary mt-2">Publicar mi deuda</a>
+            </section>
+        <% } else { %>
+            <article class="anuncio-container">
+                <div class="anuncio-media beneficiary-card">
+                    <% if (active.referenceImagePublic && active.referenceImageUrl) { %>
+                        <img class="reference-image" src="/referencia/<%= active._id %>" alt="Referencia de la deuda de <%= active.displayName %>">
+                    <% } else { %>
+                        <div class="reference-fallback">La imagen de referencia está reservada a la revisión.</div>
+                    <% } %>
+                </div>
+                <aside class="anuncio-sidebar">
+                    <div class="anuncio-info-card">
+                        <span class="queue-pill">#<%= formatQueue(active.queueNumber) %></span>
+                        <h1 style="margin:.6rem 0 .2rem;"><%= active.displayName %></h1>
+                        <p class="text-muted">Persona en turno. Los aportes confirmados se destinan a cancelar esta deuda.</p>
+                        <% if (progress.reached) { %>
+                            <div class="goal-banner mb-3">La meta ya se alcanzó. Falta que la administración registre la cancelación.</div>
+                        <% } %>
+                        <div class="donation-stats">
+                            <span class="amount-raised"><%= formatGs(progress.raised) %></span>
+                            <span class="text-muted">de <%= formatGs(progress.goal) %></span>
+                        </div>
+                        <div class="progress-bar-container progress-lg" role="progressbar" aria-valuenow="<%= progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de la meta">
+                            <div class="progress-bar" style="width: <%= progress.pct %>%"></div>
+                        </div>
+                        <p class="stats-text"><span><%= progress.pct %>%</span><span>Faltan <%= formatGs(progress.remaining) %></span></p>
+                        <% if (progress.solidarity > 0) { %>
+                            <p class="small text-muted">Aportes confirmados: <%= formatGs(progress.donations) %>. Fondo solidario asignado: <%= formatGs(progress.solidarity) %>.</p>
+                        <% } %>
+                        <% if (pendingCount > 0) { %>
+                            <p class="small text-muted">Hay comprobantes en revisión. Suman a la meta recién cuando se confirman.</p>
+                        <% } %>
+                        <div class="alias-card">
+                            <span class="alias-label">Alias de Mango</span>
+                            <span class="alias-value" id="alias-text"><%= active.mangoAlias %></span>
+                            <button type="button" class="btn-copy" data-copy="<%= active.mangoAlias %>"><i class="far fa-copy"></i> Copiar alias</button>
+                        </div>
+                        <div class="campaign-actions">
+                            <a href="/colaborar" class="btn btn-primary btn-donate">Colaborar</a>
+                            <a href="<%= whatsappUrl %>" target="_blank" rel="noopener" class="btn btn-whatsapp">Invitar a 5 contactos</a>
+                        </div>
+                    </div>
+                </aside>
+            </article>
+        <% } %>
+
+        <p class="text-center text-muted mt-3"><%= waitingCount === 1 ? 'Hay 1 persona en espera.' : 'Hay ' + waitingCount + ' personas en espera.' %> Los nombres de la espera no se publican.</p>
+
+        <h2 class="section-title text-center">Así de simple</h2>
+        <div class="feature-grid">
+            <article class="feature-card" data-aos="fade-up">
+                <i class="fas fa-user-clock"></i>
+                <h3>Una persona</h3>
+                <p class="text-muted">Se colabora con quien está #001 en la fila, hasta completar su meta.</p>
+            </article>
+            <article class="feature-card" data-aos="fade-up" data-aos-delay="50">
+                <i class="fas fa-receipt"></i>
+                <h3>Comprobante</h3>
+                <p class="text-muted">Transferís por Mango y subís la captura. No hay un cobro automático.</p>
+            </article>
+            <article class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <i class="fas fa-scale-balanced"></i>
+                <h3>50% verificado</h3>
+                <p class="text-muted">Si hay reintegro y se confirma a mano, la mitad pasa a la siguiente persona.</p>
+            </article>
+            <article class="feature-card" data-aos="fade-up" data-aos-delay="150">
+                <i class="fas fa-eye"></i>
+                <h3>Historial</h3>
+                <p class="text-muted">Metas, aportes y cancelaciones quedan a la vista, sin datos sensibles.</p>
+            </article>
+        </div>
+
+        <% if (recentDonations.length) { %>
+            <h2 class="section-title">Aportes confirmados</h2>
+            <div class="history-list">
+                <% recentDonations.forEach(function (item) { %>
+                    <article class="history-card">
+                        <strong><%= formatGs(item.amount) %></strong>
+                        <span class="text-muted"> · <%= item.donorLabel %></span>
+                        <% if (item.queueNumber) { %><span class="chip">#<%= formatQueue(item.queueNumber) %> <%= item.firstName %></span><% } %>
+                        <div class="small text-muted"><%= formatDate(item.createdAt) %></div>
+                        <% if (item.message) { %><p class="donation-comment"><%= item.message %></p><% } %>
+                    </article>
+                <% }) %>
+            </div>
+            <p class="mt-2"><a href="/historial">Ver el historial completo</a></p>
+        <% } %>
+    </div>
+</main>
+<% if (active) { %>
+<div class="mobile-sticky-cta">
+    <a href="/colaborar" class="btn btn-primary">Colaborar</a>
+    <a href="<%= whatsappUrl %>" target="_blank" rel="noopener" class="btn btn-whatsapp">Compartir</a>
+</div>
+<% } %>
+<%- include('partials/footer.html') %>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>if (window.AOS) AOS.init({ once: true, duration: 500 });</script>
+</body>
+</html>

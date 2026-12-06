@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <h1 class="h3 mb-3">Configuración</h1>
+        <div class="card shadow" style="max-width: 640px;"><div class="card-body">
+            <form action="/admin/configuracion" method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Aporte de inscripción (Gs.)</label>
+                    <input class="form-control" name="enrollmentFee" value="<%= siteConfig.enrollmentFee %>" required>
+                    <div class="form-text">Hoy arranca en Gs. 2.000. No se suma a la deuda de nadie: se anota en el fondo si la solicitud se aprueba.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Alias de Mango para la inscripción</label>
+                    <input class="form-control" name="communityMangoAlias" value="<%= siteConfig.communityMangoAlias || '' %>">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nombre del titular</label>
+                    <input class="form-control" name="communityMangoHolder" value="<%= siteConfig.communityMangoHolder || '' %>">
+                </div>
+                <div class="alert alert-warning">La regla del 50% del reintegro verificado está fija. No se edita desde acá, para que la fila no cambie de criterio en silencio.</div>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </form>
+        </div></div>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

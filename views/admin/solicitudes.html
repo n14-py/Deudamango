@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('../partials/admin-head.html') %></head>
+<body>
+<div class="admin-wrapper">
+<%- include('../partials/admin-sidebar.html') %>
+<div class="main-content-wrapper">
+    <header class="admin-header"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menú"><i class="fas fa-bars"></i></button></header>
+    <main class="main-content"><div class="container-fluid">
+        <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
+        <h1 class="h3 mb-2">Solicitudes pendientes</h1>
+        <p class="mb-4">Revisá la captura de la deuda y el comprobante de inscripción. Aprobar no publica la deuda como pagada: la persona entra al final de la fila.</p>
+        <% if (!requests.length) { %><div class="alert alert-info">No hay solicitudes pendientes.</div><% } %>
+        <% requests.forEach(function (item) { %>
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h2 class="h5"><%= item.person.displayName %></h2>
+                    <p>Deuda <%= formatGs(item.person.debtAmount) %> · Alias <%= item.person.mangoAlias %></p>
+                    <% if (item.person.contactPhone) { %><p>Contacto privado: <%= item.person.contactPhone %></p><% } %>
+                    <p class="text-muted"><%= formatDate(item.person.createdAt) %></p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold">Captura de la deuda</p>
+                            <a class="proof-frame" href="<%= fileLink('referencia', item.person._id, item.person.referenceImageUrl) %>" target="_blank" rel="noopener">
+                                <img src="<%= fileLink('referencia', item.person._id, item.person.referenceImageUrl) %>" alt="Captura de la deuda">
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold">Inscripción <%= item.enrollment ? formatGs(item.enrollment.amount) : '' %></p>
+                            <% if (item.enrollment) { %>
+                                <a class="proof-frame" href="<%= fileLink('inscripcion', item.enrollment._id, item.enrollment.proofImageUrl) %>" target="_blank" rel="noopener">
+                                    <img src="<%= fileLink('inscripcion', item.enrollment._id, item.enrollment.proofImageUrl) %>" alt="Comprobante de inscripción">
+                                </a>
+                            <% } else { %><p>Falta el comprobante.</p><% } %>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+                        <form action="/admin/solicitudes/<%= item.person._id %>/aprobar" method="POST" onsubmit="return confirm('¿Aprobar y poner a esta persona al final de la fila?');">
+                            <button class="btn btn-success" type="submit">Aprobar</button>
+                        </form>
+                        <form action="/admin/solicitudes/<%= item.person._id %>/rechazar" method="POST" class="d-flex gap-2 align-items-center flex-grow-1">
+                            <input class="form-control" name="reason" placeholder="Motivo del rechazo" required minlength="5">
+                            <button class="btn btn-danger" type="submit">Rechazar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div></main>
+</div>
+</div>
+<%- include('../partials/admin-foot.html') %>
+</body>
+</html>

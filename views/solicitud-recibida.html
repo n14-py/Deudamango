@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="form-container text-center" style="max-width: 560px;">
+        <i class="fas fa-hourglass-half fa-3x" style="color: var(--primary-color);"></i>
+        <h1 style="font-size:1.6rem;">Recibimos tu solicitud</h1>
+        <p>Quedó pendiente de revisión. No aparece en la lista hasta que un administrador la apruebe.</p>
+        <p class="text-muted">La inscripción se guarda aparte de los aportes que cancelan deudas.</p>
+        <a class="btn btn-whatsapp" href="<%= whatsappUrl %>" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Invitar a 5 contactos</a>
+        <a class="btn btn-secondary" href="/" style="margin-top:.75rem;">Volver al inicio</a>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>
