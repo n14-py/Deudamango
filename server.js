@@ -113,6 +113,17 @@ function formatQueue(n) {
     return String(Number(n) || 0).padStart(3, '0');
 }
 
+function placeMessage(person) {
+    const n = person.queueNumber;
+    if (person.status === 'pending') return `Estás en la fila número ${n}. Falta que aprobemos tu solicitud.`;
+    if (person.status === 'waiting') return `Estás en la fila número ${n}. Tu lugar ya está anotado.`;
+    if (person.status === 'active') return `Estás en la fila número ${n}. Ahora tu deuda es la publicada.`;
+    if (person.status === 'completed') return `Tu lugar fue el número ${n}. Esa deuda ya se cerró.`;
+    if (person.status === 'rejected') return `La solicitud del número ${n} no se aprobó.`;
+    if (person.status === 'retirado') return `El número ${n} ya no está en la fila.`;
+    return `Tu número de fila es ${n}.`;
+}
+
 function firstName(name) {
     const clean = String(name || '').trim();
     return clean ? clean.split(/\s+/)[0] : 'Alguien';
@@ -839,6 +850,37 @@ app.get('/condiciones', (req, res) => res.render('condiciones', { title: 'Condic
 app.get('/privacidad', (req, res) => res.render('privacidad', { title: 'Privacidad' }));
 app.get('/preguntas', (req, res) => res.render('preguntas', { title: 'Preguntas' }));
 app.get('/confianza', (req, res) => res.render('confianza', { title: 'Confianza' }));
+
+app.get('/mi-fila', async (req, res, next) => {
+    try {
+        const raw = req.query.alias;
+        const searched = raw !== undefined;
+        const alias = cleanAlias(raw || '');
+        let places = [];
+        if (alias) {
+            const people = await Beneficiary.find({
+                mangoAlias: new RegExp(`^${escapeRegex(alias)}$`, 'i')
+            }).sort({ queueNumber: 1 }).select('displayName queueNumber status');
+            places = people.map((person) => ({
+                queueNumber: person.queueNumber,
+                message: placeMessage(person)
+            }));
+        }
+        res.render('mi-fila', {
+            title: 'Ver en qué fila estoy',
+            alias: alias || cleanText(raw || '', 40),
+            searched,
+            invalid: searched && !alias,
+            places
+        });
+    } catch (err) { next(err); }
+});
+
+app.get('/fondo', async (req, res, next) => {
+    try {
+        res.render('fondo', { title: 'Fondo público', balance: await fundBalance(null) });
+    } catch (err) { next(err); }
+});
 
 app.get('/historial', async (req, res, next) => {
     try {

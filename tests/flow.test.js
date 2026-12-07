@@ -81,7 +81,15 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     const homeEmpty = await text(await fetch(`${base}/`));
     assert.match(homeEmpty, /Todavía no hay una persona en turno/);
     assert.match(homeEmpty, /Publicar mi deuda/);
+    assert.match(homeEmpty, /href="\/mi-fila"/);
+    assert.match(homeEmpty, /href="\/fondo"/);
     assert.doesNotMatch(homeEmpty, /wa\.me/);
+
+    const filaForm = await text(await fetch(`${base}/mi-fila`));
+    assert.match(filaForm, /Ver en qué fila estoy/);
+    const fondoVacio = await text(await fetch(`${base}/fondo`));
+    assert.match(fondoVacio, /Fondo público/);
+    assert.match(fondoVacio, /0 Gs/);
 
     const publicar = await text(await fetch(`${base}/publicar`));
     assert.match(publicar, /comunidad\.mango/);
@@ -157,6 +165,13 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     const juan = await Beneficiary.findOne({ mangoAlias: 'juan.mango' });
     assert.equal(juan.status, 'pending');
     assert.equal(juan.queueNumber, 2);
+    const place = await text(await fetch(`${base}/mi-fila?alias=${encodeURIComponent('Juan.Mango')}`));
+    assert.match(place, /fila número 2/);
+    assert.match(place, /#002/);
+    assert.doesNotMatch(place, /0981999888/);
+    const missing = await text(await fetch(`${base}/mi-fila?alias=nadie.mango`));
+    assert.match(missing, /No encontramos una solicitud con ese alias/);
+    assert.doesNotMatch(missing, /Juan/);
     const approve = await fetch(`${base}/admin/solicitudes/${juan._id}/aprobar`, {
         method: 'POST', redirect: 'manual', headers: { cookie: cookies.header() }
     });
@@ -301,6 +316,8 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     assert.equal(assign.status, 302);
     assert.equal((await Beneficiary.findById(ana._id)).solidarityReceived, 3000);
     assert.equal((await FundMovement.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]))[0].total, 5000);
+    const fondoPublico = await text(await fetch(`${base}/fondo`));
+    assert.match(fondoPublico, /5\.000 Gs/);
 
     const edit = await fetch(`${base}/admin/beneficiarios/${ana._id}`, {
         method: 'POST',
