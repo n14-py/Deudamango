@@ -632,7 +632,12 @@ body.auth-page main.container {
     .mobile-menu-icon { display: block; }
 }
 
-@media (min-width: 768px) and (max-width: 1100px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+    .navbar-actions .btn { padding: 8px 12px; font-size: .75rem; }
+    .navbar-nav a { padding: .6rem .45rem; }
+    .navbar-container a.nav-extra { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1100px) {
     .navbar-actions .btn { padding: 8px 12px; font-size: .75rem; }
     .navbar-nav a { padding: .6rem .45rem; }
 }

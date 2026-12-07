@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="form-container" style="max-width: 640px;">
+        <h1 style="font-size:1.6rem;">Ver en qué fila estoy</h1>
+        <p class="text-muted">Escribí el alias con el que te registraste.</p>
+        <form method="GET" action="/mi-fila">
+            <div class="form-group">
+                <label for="alias">Tu alias</label>
+                <input class="form-control" id="alias" name="alias" maxlength="40" value="<%= alias %>" autocomplete="off">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Ver mi fila</button>
+        </form>
+        <% if (invalid) { %>
+            <div class="alert alert-danger" style="margin-top:1rem;">El alias tiene que tener entre 3 y 40 caracteres.</div>
+        <% } else if (searched && !places.length) { %>
+            <div class="alert alert-danger" style="margin-top:1rem;">No encontramos una solicitud con ese alias.</div>
+        <% } %>
+        <% places.forEach(function (place) { %>
+            <div class="alias-card">
+                <span class="queue-pill">#<%= formatQueue(place.queueNumber) %></span>
+                <p style="margin:.8rem 0 0;"><%= place.message %></p>
+            </div>
+        <% }) %>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>
