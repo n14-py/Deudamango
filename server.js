@@ -45,6 +45,7 @@ const FUND_LABELS = {
     asignacion: 'Asignación a una persona',
     ajuste: 'Ajuste del administrador'
 };
+const FUND_DONATION_LABEL = 'Donación del Fondo de inscripciones de Deuda Mango';
 
 function expose(message, status = 400) {
     const err = new Error(message);
@@ -1597,6 +1598,48 @@ app.get('/admin/fondo', requireAdmin, async (req, res, next) => {
         ]);
         res.render('admin/fondo', { title: 'Fondo solidario', balance, movements, people });
     } catch (err) { next(err); }
+});
+
+app.post('/admin/fondo/donar', requireAdmin, async (req, res, next) => {
+    try {
+        const amount = parseGs(req.body.amount);
+        if (!Number.isInteger(amount) || amount < 1 || amount > MAX_DONATION) throw expose('Indicá el monto a donar.');
+        await withOptionalTransaction(async (session) => {
+            const person = await bind(Beneficiary.findOne({ status: 'active' }), session);
+            if (!person) throw expose('No hay una persona en turno.');
+            const balance = await fundBalance(session);
+            if (amount > balance) throw expose('El fondo no tiene saldo suficiente.');
+            const donation = new Donation({
+                beneficiaryId: person._id,
+                amount,
+                donorLabel: FUND_DONATION_LABEL,
+                status: 'Aprobado',
+                source: 'admin',
+                reviewedBy: req.user._id,
+                reviewedAt: new Date(),
+                reviewNote: 'Salida del fondo público hacia la persona en turno.'
+            });
+            await donation.save(saveOptions(session));
+            await Beneficiary.updateOne({ _id: person._id }, { $inc: { donationsRaised: amount } }, saveOptions(session) || {});
+            await addMovement({
+                kind: 'asignacion',
+                amount: -amount,
+                beneficiaryId: person._id,
+                note: FUND_DONATION_LABEL,
+                adminId: req.user._id,
+                session
+            });
+            await audit(req.user, 'donar_fondo', `${formatGs(amount)} del fondo a #${formatQueue(person.queueNumber)}.`, person._id, session);
+        });
+        setFlash(req, 'success', 'Donación del fondo registrada en la campaña de quien está en turno.');
+        res.redirect('/admin/dashboard');
+    } catch (err) {
+        if (err.expose) {
+            setFlash(req, 'error', err.message);
+            return res.redirect('/admin/dashboard');
+        }
+        next(err);
+    }
 });
 
 app.post('/admin/fondo/asignar', requireAdmin, async (req, res, next) => {
