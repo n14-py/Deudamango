@@ -24,7 +24,13 @@
                     <% if (stats.active) { %>
                         <h2 class="h5">En turno: #<%= formatQueue(stats.active.queueNumber) %> <%= stats.active.displayName %></h2>
                         <p class="mb-1"><%= formatGs(stats.progress.raised) %> de <%= formatGs(stats.progress.goal) %> (<%= stats.progress.pct %>%)</p>
-                        <p class="text-muted mb-0">En espera: <%= stats.waiting %>. Deudas canceladas: <%= stats.completed %>. Inscripciones confirmadas: <%= formatGs(stats.enrollments.total) %>.</p>
+                        <p class="text-muted">En espera: <%= stats.waiting %>. Deudas canceladas: <%= stats.completed %>. Inscripciones confirmadas: <%= formatGs(stats.enrollments.total) %>.</p>
+                        <h3 class="h6">Donar del fondo público</h3>
+                        <p class="text-muted mb-2">El monto sale del fondo y aparece en esta campaña como «Donación del Fondo de inscripciones de Deuda Mango». Disponible: <%= formatGs(stats.balance) %>.</p>
+                        <form action="/admin/fondo/donar" method="POST" class="row g-2 align-items-center">
+                            <div class="col-sm-4"><input class="form-control" name="amount" inputmode="numeric" placeholder="Monto" required></div>
+                            <div class="col-sm-auto"><button class="btn btn-primary" type="submit">Donar</button></div>
+                        </form>
                     <% } else { %>
                         <p class="mb-0">No hay una persona en turno. En espera: <%= stats.waiting %>.</p>
                     <% } %>

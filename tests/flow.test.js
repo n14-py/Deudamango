@@ -319,6 +319,36 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     const fondoPublico = await text(await fetch(`${base}/fondo`));
     assert.match(fondoPublico, /5\.000 Gs/);
 
+    const tooMuch = await fetch(`${base}/admin/fondo/donar`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookies.header() },
+        body: new URLSearchParams({ amount: '9000000' })
+    });
+    assert.equal(tooMuch.status, 302);
+    assert.equal((await Beneficiary.findById(ana._id)).donationsRaised, 0);
+
+    const donateFund = await fetch(`${base}/admin/fondo/donar`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookies.header() },
+        body: new URLSearchParams({ amount: '1500' })
+    });
+    assert.equal(donateFund.status, 302);
+    const anaAfterFund = await Beneficiary.findById(ana._id);
+    assert.equal(anaAfterFund.donationsRaised, 1500);
+    assert.equal(anaAfterFund.solidarityReceived, 3000);
+    assert.equal((await FundMovement.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]))[0].total, 3500);
+    const fundGift = await Donation.findOne({ beneficiaryId: ana._id, donorLabel: 'Donación del Fondo de inscripciones de Deuda Mango' });
+    assert.equal(fundGift.amount, 1500);
+    assert.equal(fundGift.status, 'Aprobado');
+    const homeFund = await text(await fetch(`${base}/`));
+    assert.match(homeFund, /Donación del Fondo de inscripciones de Deuda Mango/);
+    const fondoDespues = await text(await fetch(`${base}/fondo`));
+    assert.match(fondoDespues, /3\.500 Gs/);
+    const panelFund = await text(await fetch(`${base}/admin/dashboard`, { headers: { cookie: cookies.header() } }));
+    assert.match(panelFund, /Donar del fondo público/);
+
     const edit = await fetch(`${base}/admin/beneficiarios/${ana._id}`, {
         method: 'POST',
         redirect: 'manual',
