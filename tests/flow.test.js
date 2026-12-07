@@ -348,6 +348,8 @@ test('fila, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) =>
     assert.match(fondoDespues, /3\.500 Gs/);
     const panelFund = await text(await fetch(`${base}/admin/dashboard`, { headers: { cookie: cookies.header() } }));
     assert.match(panelFund, /Donar del fondo público/);
+    assert.match(panelFund, /Total de deudas/);
+    assert.match(panelFund, /16\.000 Gs/);
 
     const edit = await fetch(`${base}/admin/beneficiarios/${ana._id}`, {
         method: 'POST',

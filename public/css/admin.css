@@ -177,6 +177,7 @@ body {
 .card.border-left-info { border-left: 4px solid #36b9cc; }
 .card.border-left-success { border-left: 4px solid #1cc88a; }
 .card.border-left-primary { border-left: 4px solid #E07B00; }
+.card.border-left-secondary { border-left: 4px solid #858796; }
 .proof-frame { display: flex; align-items: center; justify-content: center; min-height: 180px; background: #f4f6fb; border: 1px solid #e3e6f0; border-radius: 12px; overflow: hidden; }
 .proof-frame img { width: 100%; max-height: 320px; object-fit: contain; }
 .card-link { text-decoration: none; color: inherit; display: block; }

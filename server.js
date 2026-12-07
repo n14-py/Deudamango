@@ -564,7 +564,7 @@ async function collectStats() {
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const [
         pendingRequests, pendingDonations, waiting, active, completed, rejected,
-        monthDonations, allDonations, enrollments, refunds, balance
+        monthDonations, allDonations, enrollments, refunds, balance, debtTotals
     ] = await Promise.all([
         Beneficiary.countDocuments({ status: 'pending' }),
         Donation.countDocuments({ status: 'Pendiente' }),
@@ -587,7 +587,11 @@ async function collectStats() {
         Refund.aggregate([
             { $group: { _id: null, received: { $sum: '$amountReceived' }, share: { $sum: '$solidarityShare' }, count: { $sum: 1 } } }
         ]),
-        fundBalance(null)
+        fundBalance(null),
+        Beneficiary.aggregate([
+            { $match: { status: { $in: ['pending', 'waiting', 'active', 'completed'] } } },
+            { $group: { _id: null, count: { $sum: 1 }, total: { $sum: '$debtAmount' } } }
+        ])
     ]);
     const progress = progressOf(active);
     return {
@@ -603,7 +607,8 @@ async function collectStats() {
         allDonations: allDonations[0] || { total: 0, count: 0 },
         enrollments: enrollments[0] || { total: 0, count: 0 },
         refunds: refunds[0] || { received: 0, share: 0, count: 0 },
-        balance
+        balance,
+        debtTotals: debtTotals[0] || { count: 0, total: 0 }
     };
 }
 
