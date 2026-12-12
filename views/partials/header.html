@@ -11,19 +11,17 @@
             </a>
         </div>
         <nav class="navbar-nav">
-            <a href="/" class="<%= path === '/' ? 'active' : '' %>">Inicio</a>
+            <a href="/" class="<%= path === '/' ? 'active' : '' %>">Deudas</a>
+            <a href="/#buscador">Buscar</a>
             <a href="/historial" class="<%= path === '/historial' ? 'active' : '' %>">Historial</a>
             <a href="/como-funciona" class="<%= path === '/como-funciona' ? 'active' : '' %>">Cómo funciona</a>
-            <a href="/mi-fila" class="nav-extra <%= path === '/mi-fila' ? 'active' : '' %>">Mi fila</a>
-            <a href="/fondo" class="nav-extra <%= path === '/fondo' ? 'active' : '' %>">Fondo</a>
-            <a href="/publicar" class="<%= path === '/publicar' ? 'active' : '' %>">Publicar deuda</a>
+            <a href="/publicar" class="nav-extra <%= path === '/publicar' ? 'active' : '' %>">Registros</a>
         </nav>
         <div class="navbar-actions">
             <% if (currentUser && currentUser.role === 'Admin') { %>
                 <a href="/admin/dashboard" class="btn btn-secondary">Panel</a>
             <% } %>
-            <a class="btn btn-secondary" href="/publicar">Publicar mi deuda</a>
-            <a class="btn btn-primary" href="/colaborar">Colaborar</a>
+            <a class="btn btn-primary" href="/#buscador">Buscar una deuda</a>
         </div>
         <button class="mobile-menu-icon" id="mobile-menu-open" aria-label="Abrir menú" type="button">
             <i class="fas fa-bars"></i>
@@ -51,3 +49,4 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <%- include('flash.html') %>
+<%- include('actualizacion.html') %>

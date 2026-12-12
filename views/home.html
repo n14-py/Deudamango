@@ -2,98 +2,83 @@
 <html lang="es">
 <head>
 <%- include('partials/head.html') %>
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 </head>
-<body class="<%= active ? 'has-sticky' : '' %>">
+<body class="<%= debts.length ? 'has-sticky' : '' %>">
 <%- include('partials/header.html') %>
 <main>
     <section class="hero-landing">
-        <h1 class="hero-title">Una deuda a la vez</h1>
-        <p class="hero-subtitle">Una persona por vez. Colaborá con quien está primero o publicá tu deuda para entrar a la fila.</p>
+        <p class="update-kicker">Actualización de la plataforma</p>
+        <h1 class="hero-title">Elegí a quién ayudar</h1>
+        <p class="hero-subtitle">Gracias a las más de 300 personas que confiaron y publicaron su deuda. Ahora podés donar a cualquier persona: no hay fila ni un orden fijo.</p>
         <div class="hero-buttons">
-            <a href="/colaborar" class="btn btn-hero btn-hero-primary">Colaborar</a>
-            <a href="/publicar" class="btn btn-hero btn-hero-outline">Quiero publicar mi deuda</a>
+            <a href="#buscador" class="btn btn-hero btn-hero-primary">Buscar por alias</a>
+            <a href="/publicar" class="btn btn-hero btn-hero-outline">Registros pausados</a>
         </div>
     </section>
 
     <div class="container">
-        <% if (!active) { %>
-            <section class="beneficiary-card" style="padding:1.5rem;">
-                <span class="queue-pill">Fila en espera</span>
-                <h2 class="mt-2">Todavía no hay una persona en turno</h2>
-                <p class="text-muted">Cuando se apruebe la primera solicitud, acá vas a ver su nombre, la meta, el alias de Mango y la imagen de referencia.</p>
-                <a href="/publicar" class="btn btn-primary mt-2">Publicar mi deuda</a>
+        <section class="update-banner">
+            <h2>Estamos trabajando y mejorando la plataforma</h2>
+            <p>Deuda Mango es una iniciativa grande y vamos a seguir mejorándola. Hasta nuevo aviso, no aceptamos nuevos deudores: hay más deudas que donaciones.</p>
+            <p class="mb-0">Lo que cambia ahora: todas las deudas están publicadas. Entrá a una, mirala como una publicación, copiá el enlace, compartilo o colaborá con el comprobante.</p>
+        </section>
+
+        <section class="disclaimer">
+            <strong>No tenemos nada que ver con Mango.</strong>
+            <p class="mb-0">No pedimos cédula, cuenta, clave ni ningún dato personal. Solo se publica la deuda. Quien quiera colaborar transfiere directo al alias que figura en esa publicación.</p>
+        </section>
+
+        <div class="stat-row mb-4">
+            <div class="mini-stat"><span class="small text-muted">Deudas publicadas</span><strong><%= publishedCount %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Total que deben</span><strong><%= formatGs(totalDebt) %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Ya confirmado</span><strong><%= formatGs(totalRaised) %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Falta cubrir</span><strong><%= formatGs(totalRemaining) %></strong></div>
+        </div>
+
+        <section id="buscador" class="search-panel">
+            <form method="GET" action="/#buscador">
+                <label for="q">Buscá una deuda por alias o por nombre</label>
+                <div class="search-row">
+                    <input class="form-control" id="q" name="q" value="<%= query %>" placeholder="Por ejemplo, el alias de María" maxlength="40" autocomplete="off">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                </div>
+            </form>
+            <% if (query) { %>
+                <p class="small text-muted mb-0">Resultados para «<%= query %>». Si es tu alias, entrá a la publicación y copiá el enlace.</p>
+            <% } else { %>
+                <p class="small text-muted mb-0">El orden cambia cada vez que entrás. Deslizá y elegí una deuda: no hay turno ni lista de espera.</p>
+            <% } %>
+        </section>
+
+        <% if (!debts.length) { %>
+            <section class="beneficiary-card empty-market">
+                <h2><%= query ? 'No hay deudas con ese alias' : 'Todavía no hay deudas publicadas' %></h2>
+                <p class="text-muted mb-0"><%= query ? 'Probá con el alias completo, sin espacios de más.' : 'Cuando haya deudas visibles, van a aparecer acá para que cualquiera pueda entrar, compartir o colaborar.' %></p>
             </section>
         <% } else { %>
-            <article class="anuncio-container">
-                <div class="anuncio-media beneficiary-card">
-                    <% if (active.referenceImagePublic && active.referenceImageUrl) { %>
-                        <img class="reference-image" src="/referencia/<%= active._id %>" alt="Referencia de la deuda de <%= active.displayName %>">
-                    <% } else { %>
-                        <div class="reference-fallback">La imagen de referencia está reservada a la revisión.</div>
-                    <% } %>
-                </div>
-                <aside class="anuncio-sidebar">
-                    <div class="anuncio-info-card">
-                        <span class="queue-pill">#<%= formatQueue(active.queueNumber) %></span>
-                        <h1 style="margin:.6rem 0 .2rem;"><%= active.displayName %></h1>
-                        <p class="text-muted">Está primera en la fila. Lo que se confirma se usa para cancelar su deuda.</p>
-                        <% if (progress.reached) { %>
-                            <div class="goal-banner mb-3">La meta ya se alcanzó. Falta que la administración registre la cancelación.</div>
+            <div class="market-grid">
+                <% debts.forEach(function (person) { const progress = progressOf(person); %>
+                    <a class="market-card" href="/deuda/<%= person._id %>">
+                        <% if (person.referenceImagePublic && person.referenceImageUrl) { %>
+                            <img src="/referencia/<%= person._id %>" alt="Captura de la deuda de <%= person.displayName %>" loading="lazy">
+                        <% } else { %>
+                            <div class="reference-fallback">Sin captura pública</div>
                         <% } %>
-                        <div class="donation-stats">
-                            <span class="amount-raised"><%= formatGs(progress.raised) %></span>
-                            <span class="text-muted">de <%= formatGs(progress.goal) %></span>
+                        <div class="market-card-body">
+                            <div class="market-card-top">
+                                <strong><%= person.displayName %></strong>
+                                <% if (person.status === 'completed') { %><span class="chip chip-green">Cerrada</span><% } %>
+                            </div>
+                            <span class="market-alias"><%= person.mangoAlias %></span>
+                            <div class="progress-bar-container" role="progressbar" aria-valuenow="<%= progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de <%= person.displayName %>">
+                                <div class="progress-bar" style="width: <%= progress.pct %>%"></div>
+                            </div>
+                            <p class="market-amount mb-0"><%= formatGs(progress.raised) %> de <%= formatGs(progress.goal) %></p>
                         </div>
-                        <div class="progress-bar-container progress-lg" role="progressbar" aria-valuenow="<%= progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de la meta">
-                            <div class="progress-bar" style="width: <%= progress.pct %>%"></div>
-                        </div>
-                        <p class="stats-text"><span><%= progress.pct %>%</span><span>Faltan <%= formatGs(progress.remaining) %></span></p>
-                        <% if (progress.solidarity > 0) { %>
-                            <p class="small text-muted">Aportes confirmados: <%= formatGs(progress.donations) %>. Fondo solidario asignado: <%= formatGs(progress.solidarity) %>.</p>
-                        <% } %>
-                        <% if (pendingCount > 0) { %>
-                            <p class="small text-muted">Hay comprobantes en revisión. Suman a la meta recién cuando se confirman.</p>
-                        <% } %>
-                        <div class="alias-card">
-                            <span class="alias-label">Alias de Mango</span>
-                            <span class="alias-value" id="alias-text"><%= active.mangoAlias %></span>
-                            <button type="button" class="btn-copy" data-copy="<%= active.mangoAlias %>"><i class="far fa-copy"></i> Copiar alias</button>
-                        </div>
-                        <div class="campaign-actions">
-                            <a href="/colaborar" class="btn btn-primary btn-donate">Colaborar</a>
-                            <a href="/publicar" class="btn btn-secondary">Publicar mi deuda</a>
-                        </div>
-                    </div>
-                </aside>
-            </article>
+                    </a>
+                <% }) %>
+            </div>
         <% } %>
-
-        <p class="text-center text-muted mt-3"><%= waitingCount === 1 ? 'Hay 1 persona en espera.' : 'Hay ' + waitingCount + ' personas en espera.' %> Los nombres de la espera no se publican.</p>
-
-        <h2 class="section-title text-center">Así de simple</h2>
-        <div class="feature-grid">
-            <article class="feature-card" data-aos="fade-up">
-                <i class="fas fa-user-clock"></i>
-                <h3>Una persona</h3>
-                <p class="text-muted">Se ayuda a quien está primero, hasta completar su deuda.</p>
-            </article>
-            <article class="feature-card" data-aos="fade-up" data-aos-delay="50">
-                <i class="fas fa-receipt"></i>
-                <h3>Comprobante</h3>
-                <p class="text-muted">Transferís por Mango y subís la captura. No hay un cobro automático.</p>
-            </article>
-            <article class="feature-card" data-aos="fade-up" data-aos-delay="100">
-                <i class="fas fa-scale-balanced"></i>
-                <h3>50% del reintegro</h3>
-                <p class="text-muted">Cuando esa persona paga y Mango reintegra, la mitad se dona a la siguiente.</p>
-            </article>
-            <article class="feature-card" data-aos="fade-up" data-aos-delay="150">
-                <i class="fas fa-eye"></i>
-                <h3>Historial</h3>
-                <p class="text-muted">Metas, aportes y cancelaciones quedan a la vista, sin datos sensibles.</p>
-            </article>
-        </div>
 
         <% if (recentDonations.length) { %>
             <h2 class="section-title">Aportes confirmados</h2>
@@ -102,24 +87,20 @@
                     <article class="history-card">
                         <strong><%= formatGs(item.amount) %></strong>
                         <span class="text-muted"> · <%= item.donorLabel %></span>
-                        <% if (item.queueNumber) { %><span class="chip">#<%= formatQueue(item.queueNumber) %> <%= item.firstName %></span><% } %>
+                        <% if (item.firstName) { %><span class="chip"><%= item.firstName %></span><% } %>
                         <div class="small text-muted"><%= formatDate(item.createdAt) %></div>
                         <% if (item.message) { %><p class="donation-comment"><%= item.message %></p><% } %>
                     </article>
                 <% }) %>
             </div>
-            <p class="mt-2"><a href="/historial">Ver el historial completo</a></p>
         <% } %>
     </div>
 </main>
-<% if (active) { %>
+<% if (debts.length) { %>
 <div class="mobile-sticky-cta">
-    <a href="/colaborar" class="btn btn-primary">Colaborar</a>
-    <a href="/publicar" class="btn btn-secondary">Publicar mi deuda</a>
+    <a href="#buscador" class="btn btn-primary">Buscar una deuda</a>
 </div>
 <% } %>
 <%- include('partials/footer.html') %>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>if (window.AOS) AOS.init({ once: true, duration: 500 });</script>
 </body>
 </html>

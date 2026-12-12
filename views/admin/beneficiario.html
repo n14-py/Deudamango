@@ -21,8 +21,12 @@
                         <div class="mb-3"><label class="form-label">Teléfono privado</label><input class="form-control" name="contactPhone" value="<%= person.contactPhone || '' %>"></div>
                         <div class="mb-3"><label class="form-label">Notas internas</label><textarea class="form-control" name="adminNotes" rows="2"><%= person.adminNotes || '' %></textarea></div>
                         <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="listed" value="1" id="listed" <%= isMarketplaceVisible(person) ? 'checked' : '' %>>
+                            <label class="form-check-label" for="listed">Mostrar esta deuda en el marketplace público</label>
+                        </div>
+                        <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" name="referenceImagePublic" value="1" id="pub" <%= person.referenceImagePublic ? 'checked' : '' %>>
-                            <label class="form-check-label" for="pub">Mostrar la imagen de referencia en la página pública mientras esté en turno</label>
+                            <label class="form-check-label" for="pub">Mostrar la captura de la deuda en su publicación</label>
                         </div>
                         <div class="mb-3"><label class="form-label">Reemplazar captura</label><input class="form-control" type="file" name="reference" accept="image/jpeg,image/png,image/webp"></div>
                         <button class="btn btn-primary" type="submit">Guardar</button>

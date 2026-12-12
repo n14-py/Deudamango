@@ -9,7 +9,7 @@
     <main class="main-content"><div class="container-fluid">
         <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
         <h1 class="h3 mb-2">Solicitudes pendientes</h1>
-        <p class="mb-4">Revisá la captura de la deuda y el comprobante de inscripción. Aprobar no publica la deuda como pagada: la persona entra al final de la fila.</p>
+        <p class="mb-4">Revisá la captura y el comprobante. En el sitio público la deuda ya puede verse sin esta aprobación: para sacarla usá Mostrar u Ocultar en Beneficiarios. Aprobar anota la inscripción en el fondo interno.</p>
         <% if (!requests.length) { %><div class="alert alert-info">No hay solicitudes pendientes.</div><% } %>
         <% requests.forEach(function (item) { %>
             <div class="card shadow mb-4">
@@ -35,7 +35,7 @@
                         </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
-                        <form action="/admin/solicitudes/<%= item.person._id %>/aprobar" method="POST" onsubmit="return confirm('¿Aprobar y poner a esta persona al final de la fila?');">
+                        <form action="/admin/solicitudes/<%= item.person._id %>/aprobar" method="POST" onsubmit="return confirm('¿Aprobar esta solicitud? La deuda ya puede estar visible en el marketplace.');">
                             <button class="btn btn-success" type="submit">Aprobar</button>
                         </form>
                         <form action="/admin/solicitudes/<%= item.person._id %>/rechazar" method="POST" class="d-flex gap-2 align-items-center flex-grow-1">
