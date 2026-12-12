@@ -1,5 +1,5 @@
 <% const pageTitle = (typeof title !== 'undefined' && title) ? title : 'Deuda Mango'; %>
-<% const pageDescription = (typeof description !== 'undefined' && description) ? description : 'Fila comunitaria para cancelar deudas, una persona a la vez.'; %>
+<% const pageDescription = (typeof description !== 'undefined' && description) ? description : 'Una mano puede cambiarlo todo. Conocé las historias y elegí a quién ayudar.'; %>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><%= pageTitle === 'Deuda Mango' ? 'Deuda Mango' : pageTitle + ' · Deuda Mango' %></title>
@@ -8,7 +8,11 @@
 <meta property="og:title" content="<%= pageTitle === 'Deuda Mango' ? 'Deuda Mango' : pageTitle + ' · Deuda Mango' %>">
 <meta property="og:description" content="<%= pageDescription %>">
 <meta property="og:locale" content="es_PY">
-<meta property="og:type" content="website">
+<meta property="og:type" content="<%= (typeof ogType !== 'undefined' && ogType) ? ogType : 'website' %>">
+<% if (typeof canonicalUrl !== 'undefined' && canonicalUrl) { %>
+<link rel="canonical" href="<%= canonicalUrl %>">
+<meta property="og:url" content="<%= canonicalUrl %>">
+<% } %>
 <% if (shareImage) { %><meta property="og:image" content="<%= shareImage %>"><% } %>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">

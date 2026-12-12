@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="form-container" style="max-width: 640px;">
+        <h1 style="font-size:1.6rem;">Publicar una deuda</h1>
+        <p class="text-muted">La publicación queda visible con el nombre, el monto, el alias y la captura que autorices. No pedimos cédula ni claves.</p>
+        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+        <form action="/publicar" method="POST" enctype="multipart/form-data">
+            <div class="hp-field" aria-hidden="true">
+                <label for="dm_extra">Dejá esto vacío</label>
+                <input id="dm_extra" name="dm_extra" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="displayName">Nombre o alias público</label>
+                <input class="form-control" id="displayName" name="displayName" required minlength="3" maxlength="80" value="<%= form.displayName || '' %>">
+            </div>
+            <div class="form-group">
+                <label for="debtAmount">Monto de la deuda (Gs.)</label>
+                <input class="form-control" id="debtAmount" name="debtAmount" inputmode="numeric" required value="<%= form.debtAmount || '' %>" placeholder="6000">
+            </div>
+            <div class="form-group">
+                <label for="mangoAlias">Alias para recibir</label>
+                <input class="form-control" id="mangoAlias" name="mangoAlias" required minlength="3" maxlength="40" value="<%= form.mangoAlias || '' %>">
+            </div>
+            <div class="form-group">
+                <label for="story">Historia (opcional)</label>
+                <textarea class="form-control" id="story" name="story" rows="4" maxlength="2000"><%= form.story || '' %></textarea>
+            </div>
+            <div class="form-group">
+                <label for="reference">Captura de la deuda</label>
+                <input class="form-control" id="reference" name="reference" type="file" accept="image/jpeg,image/png,image/webp" required>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Publicar</button>
+        </form>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

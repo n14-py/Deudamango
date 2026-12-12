@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body class="has-sticky">
+<%- include('partials/header.html') %>
+<main class="container">
+    <p class="mb-2"><a href="/">Volver a las deudas</a></p>
+    <article class="anuncio-container">
+        <div class="anuncio-media beneficiary-card">
+            <% if (person.referenceImagePublic && person.referenceImageUrl) { %>
+                <img class="reference-image" src="/referencia/<%= person._id %>" alt="Captura de la deuda de <%= person.displayName %>">
+            <% } else { %>
+                <div class="reference-fallback">La captura de esta deuda no está publicada.</div>
+            <% } %>
+        </div>
+        <aside class="anuncio-sidebar">
+            <div class="anuncio-info-card">
+                <% if (person.status === 'completed') { %><span class="chip chip-green">Deuda cerrada</span><% } else { %><span class="chip">Publicación</span><% } %>
+                <h1 style="margin:.6rem 0 .2rem;"><%= person.displayName %></h1>
+                <% if (person.story) { %>
+                    <div class="story-block">
+                        <% String(person.story).split(/\n{2,}/).forEach(function (paragraph) { %>
+                            <% if (paragraph.trim()) { %><p><%= paragraph.trim() %></p><% } %>
+                        <% }) %>
+                    </div>
+                <% } %>
+                <% if (progress.reached && person.status !== 'completed') { %>
+                    <div class="goal-banner mb-3">La meta ya se alcanzó. Falta que la administración registre el cierre.</div>
+                <% } %>
+                <div class="amount-grid">
+                    <div><span class="small text-muted">Deuda</span><strong><%= formatGs(progress.goal) %></strong></div>
+                    <div><span class="small text-muted">Confirmado</span><strong><%= formatGs(progress.raised) %></strong></div>
+                    <div><span class="small text-muted">Falta cubrir</span><strong><%= formatGs(progress.remaining) %></strong></div>
+                </div>
+                <div class="progress-bar-container progress-lg" role="progressbar" aria-valuenow="<%= progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de la deuda">
+                    <div class="progress-bar" style="width: <%= progress.pct %>%"></div>
+                </div>
+                <p class="stats-text"><span><%= progress.pct %>%</span><span>Faltan <%= formatGs(progress.remaining) %></span></p>
+                <% if (pendingCount) { %>
+                    <p class="small text-muted">Hay <%= pendingCount === 1 ? '1 comprobante en revisión' : pendingCount + ' comprobantes en revisión' %>. Todavía no suma al confirmado.</p>
+                <% } %>
+                <div class="alias-card">
+                    <span class="alias-label">Alias para transferir</span>
+                    <span class="alias-value" id="alias-text"><%= person.mangoAlias %></span>
+                    <button type="button" class="btn-copy" data-copy="<%= person.mangoAlias %>"><i class="far fa-copy"></i> Copiar alias</button>
+                </div>
+                <div class="share-box">
+                    <span class="alias-label">Enlace de esta deuda</span>
+                    <p class="share-url"><%= shareUrl %></p>
+                    <div class="share-actions">
+                        <button type="button" class="btn-copy" data-copy="<%= shareUrl %>"><i class="far fa-copy"></i> Copiar enlace</button>
+                        <a class="btn btn-whatsapp" href="<%= pageWhatsapp %>" target="_blank" rel="noopener">WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </article>
+
+    <% if (person.status === 'completed') { %>
+        <section class="beneficiary-card closed-note">
+            <h2>Esta deuda ya se cerró</h2>
+            <p class="text-muted mb-0">El enlace sigue disponible para verla y compartirla. Los aportes nuevos van a otra publicación del marketplace.</p>
+            <a class="btn btn-primary mt-2" href="/">Ver otras deudas</a>
+        </section>
+    <% } else { %>
+        <section class="form-container donate-panel" id="aportar">
+            <h2>Colaborar con <%= firstName(person.displayName) %></h2>
+            <p class="text-muted">Transferí al alias y subí el comprobante. Queda en revisión: el confirmado no cambia hasta que se verifique.</p>
+            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+            <div id="step-amount">
+                <p class="text-center" style="font-weight:600;">¿Con cuánto querés ayudar?</p>
+                <div id="amount-display" class="donation-amount-display"><%= formatGs(form.amount || 2000) %></div>
+                <div class="donation-presets">
+                    <% presets.forEach(function (amount) { %>
+                        <button type="button" class="btn btn-secondary amount-btn <%= String(form.amount || 2000) === String(amount) ? 'active-amount' : '' %>" data-amount="<%= amount %>"><%= new Intl.NumberFormat('es-PY').format(amount) %></button>
+                    <% }) %>
+                </div>
+                <div class="form-group mt-3">
+                    <label for="custom-amount">Otro monto</label>
+                    <input class="form-control" id="custom-amount" inputmode="numeric" placeholder="Ej. 15000">
+                </div>
+                <button type="button" id="go-proof" class="btn btn-primary btn-block">Siguiente</button>
+            </div>
+            <form id="step-proof" action="/deuda/<%= person._id %>/aportar" method="POST" enctype="multipart/form-data" style="<%= error ? '' : 'display:none' %>">
+                <input type="hidden" name="amount" id="amount" value="<%= form.amount || 2000 %>">
+                <p class="text-center">Estás colaborando con <strong id="chosen-amount"><%= formatGs(form.amount || 2000) %></strong></p>
+                <div class="form-group">
+                    <label for="proof">Foto del comprobante</label>
+                    <input class="file-input-hidden" type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp" required data-filename="proof-name">
+                    <label for="proof" class="btn btn-secondary btn-block file-input-label"><i class="fas fa-camera"></i> Subir comprobante</label>
+                    <span id="proof-name" class="small text-leaf"></span>
+                </div>
+                <div class="form-group">
+                    <label for="donorLabel">Nombre para el historial (opcional)</label>
+                    <input class="form-control" id="donorLabel" name="donorLabel" maxlength="40" value="<%= form.donorLabel || '' %>" placeholder="Anónimo si lo dejás vacío">
+                </div>
+                <div class="form-group">
+                    <label for="message">Mensaje corto (opcional)</label>
+                    <textarea class="form-control" id="message" name="message" maxlength="280" rows="2"><%= form.message || '' %></textarea>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Enviar comprobante</button>
+                <button class="btn btn-secondary btn-block mt-2" type="button" id="back-amount" data-keep="1">Cambiar monto</button>
+            </form>
+        </section>
+    <% } %>
+
+    <% if (donations.length) { %>
+        <h2 class="section-title">Aportes confirmados en esta deuda</h2>
+        <div class="history-list">
+            <% donations.forEach(function (item) { %>
+                <article class="history-card">
+                    <strong><%= formatGs(item.amount) %></strong>
+                    <span class="text-muted"> · <%= item.donorLabel %></span>
+                    <div class="small text-muted"><%= formatDate(item.createdAt) %></div>
+                    <% if (item.message) { %><p class="donation-comment"><%= item.message %></p><% } %>
+                </article>
+            <% }) %>
+        </div>
+    <% } %>
+</main>
+<% if (person.status !== 'completed') { %>
+<div class="mobile-sticky-cta">
+    <a href="#aportar" class="btn btn-primary">Colaborar</a>
+    <button type="button" class="btn btn-secondary" data-copy="<%= shareUrl %>">Copiar enlace</button>
+</div>
+<% } %>
+<%- include('partials/footer.html') %>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const amountInput = document.getElementById('amount');
+    if (!amountInput) return;
+    const display = document.getElementById('amount-display');
+    const chosen = document.getElementById('chosen-amount');
+    const custom = document.getElementById('custom-amount');
+    const format = (n) => new Intl.NumberFormat('es-PY').format(Number(String(n).replace(/[^\d]/g, '')) || 0) + ' Gs';
+    const setAmount = (n) => {
+        const digits = String(n).replace(/[^\d]/g, '');
+        amountInput.value = digits;
+        display.textContent = format(digits);
+        chosen.textContent = format(digits);
+    };
+    document.querySelectorAll('.amount-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.amount-btn').forEach((b) => b.classList.remove('active-amount'));
+            btn.classList.add('active-amount');
+            custom.value = '';
+            setAmount(btn.dataset.amount);
+        });
+    });
+    custom.addEventListener('input', () => {
+        document.querySelectorAll('.amount-btn').forEach((b) => b.classList.remove('active-amount'));
+        setAmount(custom.value);
+    });
+    document.getElementById('go-proof').addEventListener('click', () => {
+        const value = Number(amountInput.value);
+        if (!value || value < 1000) {
+            alert('El aporte mínimo es de Gs. 1.000.');
+            return;
+        }
+        document.getElementById('step-amount').style.display = 'none';
+        document.getElementById('step-proof').style.display = 'block';
+    });
+    document.getElementById('back-amount').addEventListener('click', () => {
+        document.getElementById('step-proof').style.display = 'none';
+        document.getElementById('step-amount').style.display = 'block';
+    });
+});
+</script>
+</body>
+</html>

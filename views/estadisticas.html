@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="static-page-container">
+        <h1>Estadísticas</h1>
+        <p>Cifras de las deudas que están publicadas ahora. Un comprobante en revisión no entra en el total confirmado.</p>
+        <div class="stat-row">
+            <div class="mini-stat"><span class="small text-muted">Deudas publicadas</span><strong><%= totals.publishedCount %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Total solicitado</span><strong><%= formatGs(totals.requested) %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Total confirmado</span><strong><%= formatGs(totals.confirmed) %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Pendiente de cubrir</span><strong><%= formatGs(totals.remaining) %></strong></div>
+            <div class="mini-stat"><span class="small text-muted">Donaciones confirmadas</span><strong><%= totals.confirmedCount %></strong></div>
+        </div>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

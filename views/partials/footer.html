@@ -2,26 +2,30 @@
     <div class="footer-container">
         <div class="footer-section about">
             <h3 class="footer-title"><i class="fas fa-seedling"></i> Deuda Mango</h3>
-            <p>Una fila comunitaria para cancelar deudas de a una persona. Sin cuentas, con comprobantes revisados a mano.</p>
+            <p>Elegí a quién ayudar. Cada deuda tiene su propia publicación.</p>
         </div>
         <div class="footer-section links">
             <h4 class="footer-title">Navegación</h4>
             <ul>
+                <li><a href="/">Deudas</a></li>
+                <li><a href="/#buscador">Buscar</a></li>
+                <li><a href="/historial">Historial</a></li>
                 <li><a href="/como-funciona">Cómo funciona</a></li>
-                <li><a href="/historial">Historial público</a></li>
-                <li><a href="/mi-fila">Ver en qué fila estoy</a></li>
-                <li><a href="/fondo">Fondo público</a></li>
-                <li><a href="/condiciones">Condiciones</a></li>
-                <li><a href="/confianza">Confianza</a></li>
-                <li><a href="/preguntas">Preguntas</a></li>
-                <li><a href="/privacidad">Privacidad</a></li>
-                <li><a href="/publicar">Publicar mi deuda</a></li>
+                <li><a href="/publicar">Registros</a></li>
             </ul>
         </div>
         <div class="footer-section contact">
-            <h4 class="footer-title">Tu lugar</h4>
-            <p>Si querés entrar a la fila, publicá tu deuda. Un administrador revisa la solicitud antes de mostrarla.</p>
-            <a class="btn btn-primary" href="/publicar">Publicar mi deuda</a>
+            <h4 class="footer-title">Información</h4>
+            <ul>
+                <li><a href="/transparencia">Transparencia</a></li>
+                <% if (showPublicStats) { %><li><a href="/estadisticas">Estadísticas</a></li><% } %>
+                <li><a href="/preguntas">Preguntas</a></li>
+                <li><a href="/condiciones">Términos</a></li>
+                <li><a href="/privacidad">Privacidad</a></li>
+                <li><a href="/donaciones">Donaciones</a></li>
+                <li><a href="/comprobantes">Comprobantes</a></li>
+                <li><a href="/responsabilidades">Responsabilidades</a></li>
+            </ul>
             <p class="small" style="margin-top:1rem;"><a href="/admin/login">Administración</a></p>
         </div>
     </div>
@@ -44,7 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const previous = btn.innerHTML;
             btn.classList.add('copied');
             btn.innerHTML = '<i class="fas fa-check"></i> Copiado';
-            setTimeout(() => { btn.innerHTML = previous; btn.classList.remove('copied'); }, 1600);
+            let status = btn.nextElementSibling;
+            if (!status || !status.classList.contains('copy-status')) {
+                status = document.createElement('p');
+                status.className = 'copy-status';
+                status.setAttribute('aria-live', 'polite');
+                btn.insertAdjacentElement('afterend', status);
+            }
+            status.textContent = /^https?:/i.test(text) ? 'Enlace copiado' : 'Copiado';
+            clearTimeout(btn._copyTimer);
+            btn._copyTimer = setTimeout(() => {
+                btn.innerHTML = previous;
+                btn.classList.remove('copied');
+                status.textContent = '';
+            }, 4000);
         });
     });
     document.querySelectorAll('input[type=file]').forEach((input) => {

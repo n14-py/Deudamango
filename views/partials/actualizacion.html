@@ -1,0 +1,37 @@
+<% if (siteConfig && siteConfig.updateNoticeEnabled) { %>
+<div class="update-modal" id="update-modal" data-notice="<%= noticeKey %>" hidden>
+    <div class="update-modal-card" role="dialog" aria-modal="true" aria-labelledby="update-title">
+        <p class="update-kicker dark">Actualización de la plataforma</p>
+        <h2 id="update-title"><%= siteConfig.updateNoticeTitle %></h2>
+        <% String(siteConfig.updateNoticeBody || '').split(/\n{2,}/).forEach(function (paragraph) { %>
+            <% if (paragraph.trim()) { %><p><%= paragraph.trim() %></p><% } %>
+        <% }) %>
+        <button type="button" class="btn btn-primary btn-block mt-3" id="update-close">Entendido, ver las deudas</button>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('update-modal');
+    const close = document.getElementById('update-close');
+    if (!modal || !close) return;
+    const key = 'deudamango-aviso-' + (modal.getAttribute('data-notice') || 'aviso');
+    let seen = false;
+    try { seen = localStorage.getItem(key) === '1'; } catch (err) { seen = false; }
+    if (seen) return;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    const dismiss = () => {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        try { localStorage.setItem(key, '1'); } catch (err) { /* el aviso vuelve a aparecer */ }
+    };
+    close.addEventListener('click', dismiss);
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) dismiss();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.hidden) dismiss();
+    });
+});
+</script>
+<% } %>

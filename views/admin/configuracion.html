@@ -9,12 +9,45 @@
     <main class="main-content"><div class="container-fluid">
         <% if (flash) { %><div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %>"><%= flash.message %></div><% } %>
         <h1 class="h3 mb-3">Configuración</h1>
-        <div class="card shadow" style="max-width: 640px;"><div class="card-body">
-            <form action="/admin/configuracion" method="POST">
+        <form action="/admin/configuracion" method="POST">
+            <div class="card shadow mb-4" style="max-width: 760px;"><div class="card-body">
+                <h2 class="h5">Sitio público</h2>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="registrationsOpen" value="1" id="registrationsOpen" <%= siteConfig.registrationsOpen ? 'checked' : '' %>>
+                    <label class="form-check-label" for="registrationsOpen">Aceptar registros de nuevas deudas</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="randomOrder" value="1" id="randomOrder" <%= siteConfig.randomOrder !== false ? 'checked' : '' %>>
+                    <label class="form-check-label" for="randomOrder">Mostrar el marketplace en orden aleatorio</label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="showPublicStats" value="1" id="showPublicStats" <%= siteConfig.showPublicStats !== false ? 'checked' : '' %>>
+                    <label class="form-check-label" for="showPublicStats">Publicar la página de estadísticas</label>
+                </div>
+                <p class="form-text mb-0">Las publicaciones se muestran u ocultan una por una, desde cada deuda.</p>
+            </div></div>
+            <div class="card shadow mb-4" style="max-width: 760px;"><div class="card-body">
+                <h2 class="h5">Aviso al entrar</h2>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="updateNoticeEnabled" value="1" id="updateNoticeEnabled" <%= siteConfig.updateNoticeEnabled !== false ? 'checked' : '' %>>
+                    <label class="form-check-label" for="updateNoticeEnabled">Mostrar el aviso</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="updateNoticeTitle">Título</label>
+                    <input class="form-control" id="updateNoticeTitle" name="updateNoticeTitle" maxlength="140" required value="<%= siteConfig.updateNoticeTitle || '' %>">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="updateNoticeBody">Texto</label>
+                    <textarea class="form-control" id="updateNoticeBody" name="updateNoticeBody" rows="8" maxlength="2500" required><%= siteConfig.updateNoticeBody || '' %></textarea>
+                    <div class="form-text">Un párrafo por bloque, separado por una línea en blanco. Si cambiás el texto, quien ya lo cerró vuelve a verlo.</div>
+                </div>
+            </div></div>
+            <div class="card shadow mb-4" style="max-width: 760px;"><div class="card-body">
+                <h2 class="h5">Inscripción interna</h2>
                 <div class="mb-3">
                     <label class="form-label">Aporte de inscripción (Gs.)</label>
                     <input class="form-control" name="enrollmentFee" value="<%= siteConfig.enrollmentFee %>" required>
-                    <div class="form-text">Quien publica elige Gs. 2.000, 5.000 o 10.000. Este valor queda como referencia del panel y no cambia esas tres opciones.</div>
+                    <div class="form-text">Queda como referencia del panel. No abre ni cierra los registros públicos: eso se decide arriba.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Alias de Mango para la inscripción</label>
@@ -24,10 +57,10 @@
                     <label class="form-label">Nombre del titular</label>
                     <input class="form-control" name="communityMangoHolder" value="<%= siteConfig.communityMangoHolder || '' %>">
                 </div>
-                <div class="alert alert-warning">La regla del 50% del reintegro verificado está fija. No se edita desde acá, para que la fila no cambie de criterio en silencio.</div>
-                <button class="btn btn-primary" type="submit">Guardar</button>
-            </form>
-        </div></div>
+                <div class="alert alert-warning mb-0">La regla del 50% del reintegro verificado está fija y no se edita desde acá.</div>
+            </div></div>
+            <button class="btn btn-primary" type="submit">Guardar</button>
+        </form>
     </div></main>
 </div>
 </div>
