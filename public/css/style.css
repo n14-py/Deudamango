@@ -277,7 +277,7 @@ body.auth-page main.container {
 /* --- DETALLE DE CAMPAÑA Y DONACIONES --- */
 /* ============================================= */
 
-.anuncio-container { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+.anuncio-container { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: start; }
 .anuncio-media img, .anuncio-media video { border-radius: var(--border-radius); box-shadow: var(--shadow-sm); }
 .anuncio-sidebar .anuncio-info-card { background: var(--surface-color); padding: 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); }
 .anuncio-info h1 { font-size: 2rem; font-weight: 700; line-height: 1.3; }
@@ -1540,8 +1540,16 @@ body.auth-page main.container {
     border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm);
 }
 .market-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.market-card img, .market-card .reference-fallback { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.market-card img, .market-card .reference-fallback { width: 100%; aspect-ratio: 16 / 9; max-height: 160px; object-fit: cover; }
 .market-card-body { padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .35rem; }
+.market-card .btn { margin-top: .35rem; text-align: center; }
+.market-excerpt { color: var(--text-muted-color); font-size: .92rem; }
+.market-facts { list-style: none; margin: .15rem 0 0; padding: 0; display: grid; gap: .15rem; }
+.market-facts li { display: flex; justify-content: space-between; gap: .6rem; font-size: .92rem; }
+.amount-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .8rem 0; }
+.amount-grid div { background: var(--primary-color-light); border-radius: 12px; padding: .7rem .45rem; text-align: center; }
+.amount-grid strong { display: block; }
+.story-block p:last-child { margin-bottom: 0; }
 .market-card-top { display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
 .market-alias { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--primary-color-dark); word-break: break-all; }
 .market-amount { color: var(--text-muted-color); font-size: .95rem; }
@@ -1557,10 +1565,11 @@ body.auth-page main.container {
 }
 .update-modal[hidden] { display: none !important; }
 .update-modal-card {
-    width: min(520px, 100%); background: #fff; border-radius: 18px; padding: 1.3rem 1.25rem 1.2rem;
-    box-shadow: var(--shadow-md); max-height: min(90vh, 720px); overflow: auto;
+    width: min(440px, 100%); background: #fff; border-radius: 18px; padding: 1.2rem 1.15rem 1.1rem;
+    box-shadow: var(--shadow-md); max-height: min(86vh, 640px); overflow: auto;
 }
-.update-modal-card h2 { font-size: 1.35rem; margin: .2rem 0 .6rem; }
+.update-modal-card h2 { font-size: 1.35rem; margin: .2rem 0 .75rem; }
+.update-modal-card p { margin: 0 0 .7rem; }
 body.modal-open { overflow: hidden; }
 @media (min-width: 700px) { .market-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) { .market-grid { grid-template-columns: 1fr 1fr 1fr; } }

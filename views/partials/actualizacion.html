@@ -1,11 +1,11 @@
-<div class="update-modal" id="update-modal" hidden>
+<% if (siteConfig && siteConfig.updateNoticeEnabled) { %>
+<div class="update-modal" id="update-modal" data-notice="<%= noticeKey %>" hidden>
     <div class="update-modal-card" role="dialog" aria-modal="true" aria-labelledby="update-title">
-        <p class="update-kicker dark">Actualización</p>
-        <h2 id="update-title">Estamos trabajando y mejorando la plataforma</h2>
-        <p>Gracias a las más de 300 personas que confiaron. Deuda Mango es una gran iniciativa y vamos a seguir mejorándola.</p>
-        <p><strong>Ahora podés donar a cualquier persona.</strong> No hay fila: aparecen todas las deudas, cada una con su enlace para ver, copiar o compartir.</p>
-        <p>Por el momento no aceptamos nuevos deudores. Hay más deudas que donaciones. Hasta nuevo aviso.</p>
-        <p class="small mb-0">No tenemos nada que ver con Mango. No pedimos cédula, cuenta, clave ni ningún dato personal. Solo se publica la deuda.</p>
+        <p class="update-kicker dark">Actualización de la plataforma</p>
+        <h2 id="update-title"><%= siteConfig.updateNoticeTitle %></h2>
+        <% String(siteConfig.updateNoticeBody || '').split(/\n{2,}/).forEach(function (paragraph) { %>
+            <% if (paragraph.trim()) { %><p><%= paragraph.trim() %></p><% } %>
+        <% }) %>
         <button type="button" class="btn btn-primary btn-block mt-3" id="update-close">Entendido, ver las deudas</button>
     </div>
 </div>
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('update-modal');
     const close = document.getElementById('update-close');
     if (!modal || !close) return;
-    const key = 'deudamango-actualizacion-marketplace';
+    const key = 'deudamango-aviso-' + (modal.getAttribute('data-notice') || 'aviso');
     let seen = false;
     try { seen = localStorage.getItem(key) === '1'; } catch (err) { seen = false; }
     if (seen) return;
@@ -29,5 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.addEventListener('click', (event) => {
         if (event.target === modal) dismiss();
     });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.hidden) dismiss();
+    });
 });
 </script>
+<% } %>

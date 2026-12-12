@@ -10,12 +10,12 @@ Los datos van a la base `deudamango` (o `MONGODB_DB_NAME`). Aunque `MONGODB_URI`
 
 ## Cómo se usa
 
-1. El inicio muestra el total que deben y todas las deudas visibles. El orden no es fijo.
-2. El buscador encuentra una deuda por alias o por nombre. Cada deuda tiene su página y su enlace para copiar o compartir.
-3. Un aporte puede ser de Gs. 1.000, 2.000, 5.000, 10.000 o un monto propio. Se transfiere al alias de esa publicación y se sube el comprobante.
-4. Los registros nuevos de deudores están cerrados hasta nuevo aviso.
+1. El inicio muestra las deudas publicadas, en orden aleatorio, y un buscador. Las cifras, el aviso de actualización y los textos legales están en sus propias páginas.
+2. Cada deuda tiene un enlace permanente, por ejemplo `/juanmango`. La dirección anterior `/deuda/id` redirige a ese enlace.
+3. Un aporte se transfiere al alias de esa publicación y se sube el comprobante. No suma al confirmado hasta que se verifica, y el mismo comprobante no se registra dos veces.
+4. Los registros nuevos de deudores están cerrados hasta que el administrador los vuelva a abrir.
 5. El fondo interno no se muestra en el sitio público.
-6. En el panel, cada deuda se puede mostrar u ocultar del marketplace, esté o no aprobada.
+6. En el panel se muestra u oculta cada publicación, se edita el aviso de entrada y se decide si hay registros y estadísticas públicas.
 
 ## Panel
 

@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const {
-    app, ready, mongoose, withDatabase, solidaritySplit, shuffle, ensureAdmin, ensureConfig, ensureCollections, sessionStore,
+    app, ready, mongoose, withDatabase, solidaritySplit, shuffle, shuffleSeeded, ensureAdmin, ensureConfig, ensureCollections, sessionStore,
     Beneficiary, Donation, Enrollment, Refund, FundMovement, SiteConfig
 } = require('../server');
 
@@ -67,6 +67,9 @@ test('separa la base, reparte el reintegro y desordena la lista', () => {
         if (shuffle(input).join(',') !== input.join(',')) moved = true;
     }
     assert.equal(moved, true);
+    const seeded = shuffleSeeded(input, 42);
+    assert.deepEqual(seeded, shuffleSeeded(input.slice(), 42));
+    assert.deepEqual([...seeded].sort((a, b) => a - b), input);
 });
 
 test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async (t) => {
@@ -91,13 +94,15 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     const cookies = jar();
 
     const homeEmpty = await text(await fetch(`${base}/`));
+    assert.match(homeEmpty, /Una mano puede cambiarlo todo/);
     assert.match(homeEmpty, /Todavía no hay deudas publicadas/);
     assert.match(homeEmpty, /más de 300/);
-    assert.match(homeEmpty, /no aceptamos nuevos deudores/);
-    assert.match(homeEmpty, /donar a cualquier persona/);
-    assert.match(homeEmpty, /nada que ver con Mango/);
-    assert.match(homeEmpty, /cédula/);
-    assert.match(homeEmpty, /Total que deben/);
+    assert.match(homeEmpty, /elegir libremente/);
+    assert.doesNotMatch(homeEmpty, /Total que deben/);
+    assert.doesNotMatch(homeEmpty, /update-banner/);
+    assert.doesNotMatch(homeEmpty, /nada que ver con Mango/);
+    assert.doesNotMatch(homeEmpty, /cédula/);
+    assert.doesNotMatch(homeEmpty, /no aceptamos nuevos deudores/);
     assert.doesNotMatch(homeEmpty, /href="\/fondo"/);
     assert.doesNotMatch(homeEmpty, /href="\/mi-fila"/);
     assert.doesNotMatch(homeEmpty, /persona en turno/);
@@ -112,8 +117,8 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     assert.doesNotMatch(fondoVacio, /\d+\.\d{3}\s*Gs/);
 
     const publicar = await text(await fetch(`${base}/publicar`));
-    assert.match(publicar, /no aceptamos nuevos deudores/);
-    assert.match(publicar, /más de 300/);
+    assert.match(publicar, /temporalmente suspendidos/);
+    assert.match(publicar, /nueva etapa/);
     assert.doesNotMatch(publicar, /Compartir mensaje/);
     assert.doesNotMatch(publicar, /enrollmentAmount|enrollmentProof/);
     const closedPost = await fetch(`${base}/publicar`, {
@@ -129,6 +134,13 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     assert.match(condiciones, /cédula/);
     const privacidad = await text(await fetch(`${base}/privacidad`));
     assert.match(privacidad, /No pedimos cédula/);
+    const transparencia = await text(await fetch(`${base}/transparencia`));
+    assert.match(transparencia, /entidad financiera/);
+    assert.match(transparencia, /cédula/);
+    assert.match(transparencia, /nada que ver con Mango/);
+    const como = await text(await fetch(`${base}/como-funciona`));
+    assert.match(como, /Encontrar una deuda/);
+    assert.match(como, /pendiente de verificación/);
 
     async function seedPerson({ name, debt, alias, phone, queueNumber }) {
         const refDir = path.join(__dirname, '..', 'private', 'referencias');
@@ -194,7 +206,8 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     const visiblePending = await text(await fetch(`${base}/`));
     assert.match(visiblePending, /Juan Pérez/);
     assert.match(visiblePending, /juan\.mango/);
-    assert.match(visiblePending, new RegExp(`/deuda/${juan._id}`));
+    assert.match(visiblePending, /\/juanmango/);
+    assert.match(visiblePending, /Ver publicación/);
     assert.match(visiblePending, /6\.000 Gs/);
     assert.doesNotMatch(visiblePending, /0981999888/);
     assert.doesNotMatch(visiblePending, /Rechazo Uno/);
@@ -208,10 +221,14 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
 
     const debt = await text(await fetch(`${base}/deuda/${juan._id}`));
     assert.match(debt, /Copiar enlace/);
+    assert.match(debt, /WhatsApp/);
     assert.match(debt, new RegExp(`/deuda/${juan._id}`));
+    assert.match(debt, /\/juanmango/);
+    assert.match(debt, /Estoy%20compartiendo%20esta%20publicaci%C3%B3n%20de%20DeudaMango/);
+    assert.match(debt, /property="og:url"/);
     assert.match(debt, /juan\.mango/);
     assert.match(debt, /wa\.me/);
-    assert.match(debt, /nada que ver con Mango/);
+    assert.doesNotMatch(debt, /nada que ver con Mango/);
     assert.doesNotMatch(debt, /0981999888/);
     const reference = await fetch(`${base}/referencia/${juan._id}`);
     assert.equal(reference.status, 200);
@@ -238,6 +255,13 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     const giftResponse = await fetch(`${base}/deuda/${juan._id}/aportar`, { method: 'POST', body: gift, redirect: 'manual' });
     assert.equal(giftResponse.status, 302);
     assert.equal((await Beneficiary.findById(juan._id)).donationsRaised, 0);
+    const repeated = new FormData();
+    repeated.set('amount', '2000');
+    repeated.set('proof', image('otra.png'));
+    const repeatedResponse = await fetch(`${base}/deuda/${juan._id}/aportar`, { method: 'POST', body: repeated });
+    assert.equal(repeatedResponse.status, 400);
+    assert.match(await repeatedResponse.text(), /ya fue enviado/);
+    assert.equal(await Donation.countDocuments({ beneficiaryId: juan._id }), 1);
     const pendingDonation = await Donation.findOne({ beneficiaryId: juan._id, status: 'Pendiente' });
     const confirmDonation = await fetch(`${base}/admin/donaciones/${pendingDonation._id}/revisar`, {
         method: 'POST',
@@ -276,8 +300,12 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     const both = await text(await fetch(`${base}/`));
     assert.match(both, /Juan Pérez/);
     assert.match(both, /Ana Gómez/);
-    assert.match(both, /16\.000 Gs/);
+    assert.doesNotMatch(both, /16\.000 Gs/);
     assert.doesNotMatch(both, /0971555666/);
+    const stats = await text(await fetch(`${base}/estadisticas`));
+    assert.match(stats, /16\.000 Gs/);
+    assert.match(stats, /Deudas publicadas/);
+    assert.match(stats, /Donaciones confirmadas<\/span><strong>2<\/strong>/);
     const anaOnly = await text(await fetch(`${base}/?q=ana.mango`));
     assert.match(anaOnly, /Ana Gómez/);
     assert.doesNotMatch(anaOnly, /juan\.mango/);
@@ -385,7 +413,7 @@ test('marketplace, aportes, inscripción y reintegro', { timeout: 90000 }, async
     assert.equal(fundGift.amount, 1500);
     assert.equal(fundGift.status, 'Aprobado');
     const homeFund = await text(await fetch(`${base}/`));
-    assert.match(homeFund, /Aporte de la administración/);
+    assert.doesNotMatch(homeFund, /Aporte de la administración/);
     assert.doesNotMatch(homeFund, /Fondo de inscripciones/);
     const anaPublic = await text(await fetch(`${base}/deuda/${ana._id}`));
     assert.match(anaPublic, /Aporte de la administración/);

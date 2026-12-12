@@ -4,7 +4,7 @@
 <body class="has-sticky">
 <%- include('partials/header.html') %>
 <main class="container">
-    <p class="mb-2"><a href="/">Volver al marketplace</a></p>
+    <p class="mb-2"><a href="/">Volver a las deudas</a></p>
     <article class="anuncio-container">
         <div class="anuncio-media beneficiary-card">
             <% if (person.referenceImagePublic && person.referenceImageUrl) { %>
@@ -17,18 +17,28 @@
             <div class="anuncio-info-card">
                 <% if (person.status === 'completed') { %><span class="chip chip-green">Deuda cerrada</span><% } else { %><span class="chip">Publicación</span><% } %>
                 <h1 style="margin:.6rem 0 .2rem;"><%= person.displayName %></h1>
-                <p class="text-muted">Cualquiera puede ver esta deuda, compartir el enlace o colaborar. No hace falta esperar un turno.</p>
+                <% if (person.story) { %>
+                    <div class="story-block">
+                        <% String(person.story).split(/\n{2,}/).forEach(function (paragraph) { %>
+                            <% if (paragraph.trim()) { %><p><%= paragraph.trim() %></p><% } %>
+                        <% }) %>
+                    </div>
+                <% } %>
                 <% if (progress.reached && person.status !== 'completed') { %>
                     <div class="goal-banner mb-3">La meta ya se alcanzó. Falta que la administración registre el cierre.</div>
                 <% } %>
-                <div class="donation-stats">
-                    <span class="amount-raised"><%= formatGs(progress.raised) %></span>
-                    <span class="text-muted">de <%= formatGs(progress.goal) %></span>
+                <div class="amount-grid">
+                    <div><span class="small text-muted">Deuda</span><strong><%= formatGs(progress.goal) %></strong></div>
+                    <div><span class="small text-muted">Confirmado</span><strong><%= formatGs(progress.raised) %></strong></div>
+                    <div><span class="small text-muted">Falta cubrir</span><strong><%= formatGs(progress.remaining) %></strong></div>
                 </div>
                 <div class="progress-bar-container progress-lg" role="progressbar" aria-valuenow="<%= progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de la deuda">
                     <div class="progress-bar" style="width: <%= progress.pct %>%"></div>
                 </div>
                 <p class="stats-text"><span><%= progress.pct %>%</span><span>Faltan <%= formatGs(progress.remaining) %></span></p>
+                <% if (pendingCount) { %>
+                    <p class="small text-muted">Hay <%= pendingCount === 1 ? '1 comprobante en revisión' : pendingCount + ' comprobantes en revisión' %>. Todavía no suma al confirmado.</p>
+                <% } %>
                 <div class="alias-card">
                     <span class="alias-label">Alias para transferir</span>
                     <span class="alias-value" id="alias-text"><%= person.mangoAlias %></span>
@@ -39,10 +49,9 @@
                     <p class="share-url"><%= shareUrl %></p>
                     <div class="share-actions">
                         <button type="button" class="btn-copy" data-copy="<%= shareUrl %>"><i class="far fa-copy"></i> Copiar enlace</button>
-                        <a class="btn btn-whatsapp" href="<%= pageWhatsapp %>" target="_blank" rel="noopener">Compartir</a>
+                        <a class="btn btn-whatsapp" href="<%= pageWhatsapp %>" target="_blank" rel="noopener">WhatsApp</a>
                     </div>
                 </div>
-                <p class="small text-muted">Deuda Mango no tiene nada que ver con Mango. No pedimos cédula, cuenta ni datos personales. El dinero va directo a este alias y el comprobante se revisa a mano.</p>
             </div>
         </aside>
     </article>
@@ -56,7 +65,7 @@
     <% } else { %>
         <section class="form-container donate-panel" id="aportar">
             <h2>Colaborar con <%= firstName(person.displayName) %></h2>
-            <p class="text-muted">Transferí al alias y subí la foto del comprobante. Suma cuando la administración lo confirma.</p>
+            <p class="text-muted">Transferí al alias y subí el comprobante. Queda en revisión: el confirmado no cambia hasta que se verifique.</p>
             <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
             <div id="step-amount">
                 <p class="text-center" style="font-weight:600;">¿Con cuánto querés ayudar?</p>

@@ -11,6 +11,7 @@
         <p><a href="/admin/beneficiarios">Volver a la lista</a></p>
         <h1 class="h3"><%= person.queueNumber ? '#' + formatQueue(person.queueNumber) + ' ' : '' %><%= person.displayName %></h1>
         <p><%= statusLabel(person.status) %> · <%= formatGs(progress.raised) %> de <%= formatGs(progress.goal) %> · aportes <%= formatGs(progress.donations) %> · fondo <%= formatGs(progress.solidarity) %></p>
+        <% if (person.slug && isMarketplaceVisible(person)) { %><p><a href="/<%= person.slug %>" target="_blank" rel="noopener">Ver publicación pública</a></p><% } %>
         <div class="row g-4">
             <div class="col-lg-7">
                 <div class="card shadow mb-4"><div class="card-body">
@@ -18,6 +19,7 @@
                         <div class="mb-3"><label class="form-label">Nombre</label><input class="form-control" name="displayName" value="<%= person.displayName %>" required></div>
                         <div class="mb-3"><label class="form-label">Meta / deuda (Gs.)</label><input class="form-control" name="debtAmount" value="<%= person.debtAmount %>" required></div>
                         <div class="mb-3"><label class="form-label">Alias de Mango</label><input class="form-control" name="mangoAlias" value="<%= person.mangoAlias %>" required></div>
+                        <div class="mb-3"><label class="form-label">Historia pública (opcional)</label><textarea class="form-control" name="story" rows="4" maxlength="2000"><%= person.story || '' %></textarea><div class="form-text">Solo se muestra si escribís algo. No se inventa un texto.</div></div>
                         <div class="mb-3"><label class="form-label">Teléfono privado</label><input class="form-control" name="contactPhone" value="<%= person.contactPhone || '' %>"></div>
                         <div class="mb-3"><label class="form-label">Notas internas</label><textarea class="form-control" name="adminNotes" rows="2"><%= person.adminNotes || '' %></textarea></div>
                         <div class="form-check mb-3">
@@ -34,7 +36,7 @@
                 </div></div>
                 <% if (person.status === 'active' || person.status === 'waiting') { %>
                     <form action="/admin/beneficiarios/<%= person._id %>/retirar" method="POST" class="card shadow mb-4"><div class="card-body">
-                        <h2 class="h6">Sacar de la fila</h2>
+                        <h2 class="h6">Retirar la publicación</h2>
                         <input class="form-control mb-2" name="reason" placeholder="Motivo" required minlength="5">
                         <button class="btn btn-outline-danger" type="submit">Retirar</button>
                     </div></form>

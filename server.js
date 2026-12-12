@@ -39,6 +39,22 @@ const MAX_DEBT = 1000000000;
 const MAX_DONATION = 100000000;
 const PRESET_AMOUNTS = [1000, 2000, 5000, 10000];
 const ENROLLMENT_CHOICES = [2000, 5000, 10000];
+const PAGE_SIZE = 12;
+const RESERVED_SLUGS = new Set([
+    'admin', 'deuda', 'publicar', 'historial', 'como-funciona', 'condiciones', 'privacidad',
+    'preguntas', 'confianza', 'transparencia', 'fondo', 'colaborar', 'referencia', 'estadisticas',
+    'donaciones', 'comprobantes', 'responsabilidades', 'mi-fila', 'aporte-recibido', 'buscar',
+    'registros', 'uploads', 'css', 'favicon.ico', 'robots.txt'
+]);
+const DEFAULT_NOTICE_TITLE = 'Estamos trabajando para mejorar DeudaMango.';
+const DEFAULT_NOTICE_BODY = [
+    'Gracias a las más de 300 personas que confiaron en esta iniciativa.',
+    'Estamos preparando una nueva etapa para que ayudar sea más sencillo y para que cada persona pueda recibir apoyo directamente a través de su publicación.',
+    'Ahora podés elegir libremente a quién ayudar.',
+    'Por el momento, los nuevos registros de deudores están temporalmente suspendidos. Tenemos más solicitudes de ayuda que donaciones disponibles y estamos trabajando para mejorar el funcionamiento de la plataforma.',
+    'Esto es solo el comienzo. Pronto tendremos nuevas mejoras y funcionalidades.',
+    'Gracias por acompañarnos.'
+].join('\n\n');
 
 const FUND_LABELS = {
     inscripcion: 'Inscripción',
@@ -86,6 +102,15 @@ function parseGs(value) {
 function cleanText(value, max) {
     return purify.sanitize(String(value || ''), { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })
         .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, max);
+}
+
+function cleanMultiline(value, max) {
+    return purify.sanitize(String(value || ''), { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })
+        .replace(/\r\n/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
         .trim()
         .slice(0, max);
 }
@@ -225,17 +250,79 @@ function shuffle(list) {
     return copy;
 }
 
+function shuffleSeeded(list, seed) {
+    let state = (Number(seed) >>> 0) || 1;
+    const rand = () => {
+        state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+        return state / 4294967296;
+    };
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rand() * (i + 1));
+        const swap = copy[i];
+        copy[i] = copy[j];
+        copy[j] = swap;
+    }
+    return copy;
+}
+
+function slugBase(alias) {
+    const base = String(alias || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '')
+        .slice(0, 32);
+    return base.length >= 3 ? base : 'deuda';
+}
+
+function storyExcerpt(story, max = 140) {
+    const text = String(story || '').replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    if (text.length <= max) return text;
+    return `${text.slice(0, max - 1).trim()}…`;
+}
+
 function debtShareMessage(person, url) {
-    const name = person?.displayName || 'una persona';
-    return [
-        `Deuda de ${name}`,
-        `Debe ${formatGs(person?.debtAmount)}.`,
-        'Si querés colaborar, entrá al enlace, transferí a su alias y subí el comprobante.',
-        '',
-        'Deuda Mango no tiene nada que ver con Mango. No pedimos cédula, cuenta ni ningún dato personal: solo se publica la deuda.',
-        '',
-        url
-    ].join('\n');
+    return `Estoy compartiendo esta publicación de DeudaMango. Si querés ayudar, podés conocer su historia acá: ${url}`;
+}
+
+function hashProof(file) {
+    if (!file) return '';
+    if (file.buffer && file.buffer.length) {
+        return crypto.createHash('sha256').update(file.buffer).digest('hex');
+    }
+    const filePath = file.path || '';
+    if (!filePath || /^https?:\/\//i.test(filePath)) return '';
+    try {
+        return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+    } catch (err) {
+        return '';
+    }
+}
+
+async function assignSlug(person) {
+    if (!person) return '';
+    if (person.slug) return person.slug;
+    const base = slugBase(person.mangoAlias);
+    for (let n = 1; n < 1000; n += 1) {
+        const slug = n === 1 ? base : `${base}${n}`;
+        if (RESERVED_SLUGS.has(slug)) continue;
+        const taken = await Beneficiary.exists({ slug, _id: { $ne: person._id } });
+        if (taken) continue;
+        person.slug = slug;
+        try {
+            await person.save();
+            return slug;
+        } catch (err) {
+            if (err && err.code === 11000) {
+                person.slug = undefined;
+                continue;
+            }
+            throw err;
+        }
+    }
+    throw new Error('No se pudo asignar un enlace a la deuda.');
 }
 
 function publicDonorLabel(label) {
@@ -302,7 +389,13 @@ const siteConfigSchema = new mongoose.Schema({
     configKey: { type: String, default: 'main_config', unique: true },
     enrollmentFee: { type: Number, default: 2000, min: MIN_MONEY },
     communityMangoAlias: { type: String, default: '' },
-    communityMangoHolder: { type: String, default: '' }
+    communityMangoHolder: { type: String, default: '' },
+    registrationsOpen: { type: Boolean, default: false },
+    randomOrder: { type: Boolean, default: true },
+    showPublicStats: { type: Boolean, default: true },
+    updateNoticeEnabled: { type: Boolean, default: true },
+    updateNoticeTitle: { type: String, default: DEFAULT_NOTICE_TITLE },
+    updateNoticeBody: { type: String, default: DEFAULT_NOTICE_BODY }
 });
 
 const beneficiarySchema = new mongoose.Schema({
@@ -312,6 +405,8 @@ const beneficiarySchema = new mongoose.Schema({
     donationsRaised: { type: Number, default: 0 },
     solidarityReceived: { type: Number, default: 0 },
     mangoAlias: { type: String, required: true },
+    slug: { type: String, unique: true, sparse: true },
+    story: { type: String, default: '' },
     referenceImageUrl: { type: String, required: true },
     referenceImagePublic: { type: Boolean, default: true },
     listed: { type: Boolean },
@@ -342,6 +437,7 @@ const donationSchema = new mongoose.Schema({
     beneficiaryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Beneficiary', required: true, index: true },
     amount: { type: Number, required: true, min: 1 },
     proofImageUrl: { type: String, default: '' },
+    proofHash: { type: String, default: '', index: true },
     donorLabel: { type: String, default: '' },
     message: { type: String, default: '' },
     status: { type: String, enum: ['Pendiente', 'Aprobado', 'Rechazado'], default: 'Pendiente', index: true },
@@ -845,7 +941,7 @@ app.use((req, res, next) => {
     res.locals.baseUrl = requestBaseUrl(req);
     res.locals.siteConfig = { enrollmentFee: 2000, communityMangoAlias: '', communityMangoHolder: '' };
     res.locals.title = 'Deuda Mango';
-    res.locals.description = 'Marketplace de deudas. Elegí a quién ayudar, sin fila y sin orden.';
+    res.locals.description = 'Una mano puede cambiarlo todo. Conocé las historias y elegí a quién ayudar.';
     res.locals.isMarketplaceVisible = isMarketplaceVisible;
     next();
 });
@@ -861,6 +957,13 @@ app.use(async (req, res, next) => {
         const base = requestBaseUrl(req);
         res.locals.baseUrl = base;
         res.locals.whatsappUrl = whatsappLink(base);
+        res.locals.canonicalUrl = '';
+        res.locals.ogType = 'website';
+        res.locals.noticeKey = crypto.createHash('sha256')
+            .update(`${res.locals.siteConfig.updateNoticeTitle || ''}\n${res.locals.siteConfig.updateNoticeBody || ''}`)
+            .digest('hex')
+            .slice(0, 12);
+        res.locals.showPublicStats = res.locals.siteConfig.showPublicStats !== false;
         if (active?.referenceImagePublic && active.referenceImageUrl) {
             res.locals.shareImage = `${base}/referencia/${active._id}`;
         }
@@ -873,38 +976,107 @@ app.use(async (req, res, next) => {
 // =============================================
 // PÚBLICO
 // =============================================
+function searchRank(person, needle) {
+    const alias = person.mangoAlias.toLowerCase();
+    const slug = String(person.slug || '').toLowerCase();
+    const name = person.displayName.toLowerCase();
+    if (alias === needle || slug === needle) return 0;
+    if (name === needle) return 1;
+    return 2;
+}
+
+async function presentPublic(person) {
+    const slug = await assignSlug(person);
+    return {
+        _id: person._id,
+        slug,
+        displayName: person.displayName,
+        mangoAlias: person.mangoAlias,
+        story: person.story || '',
+        excerpt: storyExcerpt(person.story),
+        status: person.status,
+        referenceImagePublic: !!person.referenceImagePublic,
+        referenceImageUrl: person.referenceImageUrl || '',
+        progress: progressOf(person)
+    };
+}
+
+async function publicCatalog() {
+    return Beneficiary.find(marketplaceFilter());
+}
+
+async function publicTotals(people) {
+    const ids = people.map((person) => person._id);
+    const confirmedCount = ids.length
+        ? await Donation.countDocuments({ status: 'Aprobado', beneficiaryId: { $in: ids } })
+        : 0;
+    let requested = 0;
+    let confirmed = 0;
+    let remaining = 0;
+    for (const person of people) {
+        const progress = progressOf(person);
+        requested += progress.goal;
+        confirmed += progress.raised;
+        if (person.status !== 'completed') remaining += progress.remaining;
+    }
+    return {
+        publishedCount: people.length,
+        requested,
+        confirmed,
+        remaining,
+        confirmedCount
+    };
+}
+
 app.get('/', async (req, res, next) => {
     try {
         const query = cleanText(req.query.q || '', 40);
-        const people = await Beneficiary.find(marketplaceFilter())
-            .select('displayName debtAmount donationsRaised solidarityReceived mangoAlias referenceImageUrl referenceImagePublic status listed');
+        const page = Math.max(1, parseInt(req.query.pagina, 10) || 1);
+        const config = res.locals.siteConfig;
+        const freshEntry = !query && config.randomOrder !== false && req.query.pagina === undefined;
+        if (freshEntry || !req.session.marketSeed) {
+            req.session.marketSeed = crypto.randomInt(1, 0x7fffffff);
+        }
+        const people = await publicCatalog();
         const needle = query.toLowerCase();
         const matches = needle
             ? people.filter((person) => (
                 person.mangoAlias.toLowerCase().includes(needle)
                 || person.displayName.toLowerCase().includes(needle)
+                || String(person.slug || '').toLowerCase().includes(needle)
             ))
             : people;
-        const totalDebt = people.reduce((sum, person) => sum + (person.debtAmount || 0), 0);
-        const totalRaised = people.reduce((sum, person) => sum + (person.donationsRaised || 0) + (person.solidarityReceived || 0), 0);
-        const totalRemaining = people.reduce((sum, person) => {
-            if (person.status === 'completed') return sum;
-            return sum + progressOf(person).remaining;
-        }, 0);
-        const recent = await Donation.find({ status: 'Aprobado' })
-            .sort({ createdAt: -1 })
-            .limit(6)
-            .populate('beneficiaryId', 'queueNumber displayName listed status');
+        let ordered;
+        if (needle) ordered = matches.sort((a, b) => searchRank(a, needle) - searchRank(b, needle));
+        else if (config.randomOrder !== false) ordered = shuffleSeeded(matches, req.session.marketSeed);
+        else ordered = matches.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+        const safePage = Math.min(page, totalPages);
+        const slice = ordered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+        const debts = [];
+        for (const person of slice) debts.push(await presentPublic(person));
         res.render('home', {
             title: 'Deuda Mango',
-            description: 'Marketplace de deudas. Elegí a quién ayudar, sin fila y sin orden. Por ahora no hay nuevos registros.',
+            description: 'Una mano puede cambiarlo todo. Conocé las historias y elegí a quién ayudar.',
             query,
-            debts: shuffle(matches),
-            publishedCount: people.length,
-            totalDebt,
-            totalRaised,
-            totalRemaining,
-            recentDonations: recent.filter((item) => isMarketplaceVisible(item.beneficiaryId)).map(publicDonation)
+            debts,
+            page: safePage,
+            totalPages,
+            resultCount: ordered.length
+        });
+    } catch (err) { next(err); }
+});
+
+app.get('/estadisticas', async (req, res, next) => {
+    try {
+        if (res.locals.siteConfig.showPublicStats === false) {
+            return res.status(404).render('error', { title: 'No encontrada', message: 'Esa sección no está publicada.' });
+        }
+        const people = await publicCatalog();
+        res.render('estadisticas', {
+            title: 'Estadísticas',
+            description: 'Cifras reales de las deudas publicadas y de los aportes confirmados.',
+            totals: await publicTotals(people)
         });
     } catch (err) { next(err); }
 });
@@ -913,7 +1085,11 @@ app.get('/como-funciona', (req, res) => res.render('como-funciona', { title: 'C�
 app.get('/condiciones', (req, res) => res.render('condiciones', { title: 'Condiciones' }));
 app.get('/privacidad', (req, res) => res.render('privacidad', { title: 'Privacidad' }));
 app.get('/preguntas', (req, res) => res.render('preguntas', { title: 'Preguntas' }));
-app.get('/confianza', (req, res) => res.render('confianza', { title: 'Confianza' }));
+app.get('/confianza', (req, res) => res.redirect(301, '/transparencia'));
+app.get('/transparencia', (req, res) => res.render('transparencia', { title: 'Transparencia' }));
+app.get('/donaciones', (req, res) => res.render('donaciones', { title: 'Donaciones' }));
+app.get('/comprobantes', (req, res) => res.render('comprobantes', { title: 'Comprobantes' }));
+app.get('/responsabilidades', (req, res) => res.render('responsabilidades', { title: 'Responsabilidades' }));
 
 app.get('/mi-fila', (req, res) => {
     const query = cleanText(req.query.alias || req.query.q || '', 40);
@@ -979,10 +1155,67 @@ function renderRegistrationsClosed(req, res) {
     res.status(status).render('publicar', { title: 'Registros pausados' });
 }
 
-app.get('/publicar', renderRegistrationsClosed);
-app.post('/publicar', (req, res) => {
-    req.resume();
-    renderRegistrationsClosed(req, res);
+app.get('/publicar', (req, res) => {
+    if (!res.locals.siteConfig.registrationsOpen) return renderRegistrationsClosed(req, res);
+    res.render('publicar-abierto', { title: 'Publicar una deuda', error: null, form: {} });
+});
+app.post('/publicar', formLimiter, (req, res, next) => {
+    if (!res.locals.siteConfig.registrationsOpen) {
+        req.resume();
+        return renderRegistrationsClosed(req, res);
+    }
+    upload.single('reference')(req, res, (err) => {
+        if (err) {
+            return res.status(400).render('publicar-abierto', {
+                title: 'Publicar una deuda',
+                error: uploadErrorMessage(err),
+                form: req.body || {}
+            });
+        }
+        return next();
+    });
+}, async (req, res, next) => {
+    try {
+        if (!res.locals.siteConfig.registrationsOpen) return renderRegistrationsClosed(req, res);
+        if (req.body.dm_extra) throw expose('No se pudo publicar la deuda.');
+        const displayName = cleanText(req.body.displayName, 80);
+        if (displayName.length < 3) throw expose('Escribí el nombre, entre 3 y 80 caracteres.');
+        const debtAmount = parseGs(req.body.debtAmount);
+        if (!Number.isInteger(debtAmount) || debtAmount < MIN_MONEY || debtAmount > MAX_DEBT) {
+            throw expose('El monto de la deuda tiene que ser desde Gs. 1.000, sin centavos.');
+        }
+        const mangoAlias = cleanAlias(req.body.mangoAlias);
+        if (!mangoAlias) throw expose('El alias tiene que tener entre 3 y 40 caracteres.');
+        const story = cleanMultiline(req.body.story, 2000);
+        if (!req.file) throw expose('Subí la captura de la deuda.');
+        const duplicate = await Beneficiary.findOne({
+            mangoAlias: new RegExp(`^${escapeRegex(mangoAlias)}$`, 'i'),
+            status: { $in: ['pending', 'waiting', 'active'] }
+        });
+        if (duplicate) throw expose('Ya hay una deuda publicada con ese alias.');
+        const person = await Beneficiary.create({
+            displayName,
+            debtAmount,
+            mangoAlias,
+            story,
+            referenceImageUrl: storedFile(req.file),
+            referenceImagePublic: true,
+            listed: true,
+            status: 'pending',
+            queueNumber: await nextQueueNumber()
+        });
+        const slug = await assignSlug(person);
+        res.redirect(`/${slug}`);
+    } catch (err) {
+        if (err.expose) {
+            return res.status(err.status || 400).render('publicar-abierto', {
+                title: 'Publicar una deuda',
+                error: err.message,
+                form: req.body || {}
+            });
+        }
+        next(err);
+    }
 });
 app.get('/publicar/recibida', (req, res) => res.redirect('/publicar'));
 
@@ -1004,19 +1237,27 @@ async function findPublicDebt(id) {
 }
 
 async function renderDebt(req, res, person, extra = {}) {
-    const gifts = await Donation.find({ beneficiaryId: person._id, status: 'Aprobado' })
-        .sort({ createdAt: -1 })
-        .limit(8);
-    const shareUrl = `${requestBaseUrl(req)}/deuda/${person._id}`;
+    const slug = await assignSlug(person);
+    const [gifts, pendingCount] = await Promise.all([
+        Donation.find({ beneficiaryId: person._id, status: 'Aprobado' }).sort({ createdAt: -1 }).limit(12),
+        Donation.countDocuments({ beneficiaryId: person._id, status: 'Pendiente' })
+    ]);
+    const shareUrl = `${requestBaseUrl(req)}/${slug}`;
     const shareText = debtShareMessage(person, shareUrl);
-    res.locals.description = `Deuda de ${firstName(person.displayName)}: ${formatGs(person.debtAmount)}. Podés verla, compartir el enlace o colaborar.`;
+    const progress = progressOf(person);
+    res.locals.description = person.story
+        ? storyExcerpt(person.story, 180)
+        : `Deuda de ${person.displayName}. Confirmado ${formatGs(progress.raised)}. Falta ${formatGs(progress.remaining)}.`;
+    res.locals.canonicalUrl = shareUrl;
+    res.locals.ogType = 'article';
     if (person.referenceImagePublic && person.referenceImageUrl) {
         res.locals.shareImage = `${requestBaseUrl(req)}/referencia/${person._id}`;
     }
     res.render('deuda', {
         title: person.displayName,
         person,
-        progress: progressOf(person),
+        progress,
+        pendingCount,
         donations: gifts.map((item) => ({
             amount: item.amount,
             donorLabel: publicDonorLabel(item.donorLabel),
@@ -1034,9 +1275,15 @@ async function renderDebt(req, res, person, extra = {}) {
 
 app.get('/deuda/:id', async (req, res, next) => {
     try {
-        const person = await findPublicDebt(req.params.id);
-        if (!person) return res.status(404).render('error', { title: 'No encontrada', message: 'Esa deuda no está publicada.' });
-        await renderDebt(req, res, person);
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(404).render('error', { title: 'No encontrada', message: 'Esa deuda no está publicada.' });
+        }
+        const person = await Beneficiary.findById(req.params.id);
+        if (!person || !isMarketplaceVisible(person)) {
+            return res.status(404).render('error', { title: 'No encontrada', message: 'Esa deuda no está publicada.' });
+        }
+        const slug = await assignSlug(person);
+        res.redirect(301, `/${slug}`);
     } catch (err) { next(err); }
 });
 
@@ -1062,10 +1309,20 @@ app.post('/deuda/:id/aportar', formLimiter, (req, res, next) => {
             throw expose('El aporte mínimo es de Gs. 1.000.');
         }
         if (!req.file) throw expose('Subí la foto del comprobante.');
+        const proofHash = hashProof(req.file);
+        if (proofHash) {
+            const duplicate = await Donation.findOne({
+                beneficiaryId: person._id,
+                proofHash,
+                status: { $in: ['Pendiente', 'Aprobado'] }
+            });
+            if (duplicate) throw expose('Este comprobante ya fue enviado para esta deuda.');
+        }
         await Donation.create({
             beneficiaryId: person._id,
             amount,
             proofImageUrl: storedFile(req.file),
+            proofHash,
             donorLabel: cleanText(req.body.donorLabel, 40),
             message: cleanText(req.body.message, 280),
             status: 'Pendiente',
@@ -1313,6 +1570,7 @@ app.get('/admin/beneficiarios/:id', requireAdmin, async (req, res, next) => {
         if (!mongoose.isValidObjectId(req.params.id)) return res.redirect('/admin/beneficiarios');
         const person = await Beneficiary.findById(req.params.id);
         if (!person) return res.redirect('/admin/beneficiarios');
+        await assignSlug(person);
         const [enrollment, donations, cancellation, refund] = await Promise.all([
             Enrollment.findOne({ beneficiaryId: person._id }),
             Donation.find({ beneficiaryId: person._id }).sort({ createdAt: -1 }),
@@ -1354,6 +1612,7 @@ app.post('/admin/beneficiarios/:id', requireAdmin, (req, res, next) => {
         person.debtAmount = debtAmount;
         person.contactPhone = contactPhone || '';
         person.adminNotes = cleanText(req.body.adminNotes, 800);
+        person.story = cleanMultiline(req.body.story, 2000);
         person.referenceImagePublic = req.body.referenceImagePublic === '1';
         person.listed = req.body.listed === '1';
         if (req.file) person.referenceImageUrl = storedFile(req.file);
@@ -1772,13 +2031,23 @@ app.post('/admin/configuracion', requireAdmin, async (req, res, next) => {
         const communityMangoAlias = cleanAlias(req.body.communityMangoAlias);
         const communityMangoHolder = cleanText(req.body.communityMangoHolder, 80);
         if (req.body.communityMangoAlias && !communityMangoAlias) throw expose('El alias comunitario no es válido.');
+        const updateNoticeTitle = cleanText(req.body.updateNoticeTitle, 140);
+        const updateNoticeBody = cleanMultiline(req.body.updateNoticeBody, 2500);
+        if (updateNoticeTitle.length < 3) throw expose('El título del aviso es demasiado corto.');
+        if (updateNoticeBody.length < 10) throw expose('El texto del aviso es demasiado corto.');
         const config = await ensureConfig();
         config.enrollmentFee = enrollmentFee;
         config.communityMangoAlias = communityMangoAlias;
         config.communityMangoHolder = communityMangoHolder;
+        config.registrationsOpen = req.body.registrationsOpen === '1';
+        config.randomOrder = req.body.randomOrder === '1';
+        config.showPublicStats = req.body.showPublicStats === '1';
+        config.updateNoticeEnabled = req.body.updateNoticeEnabled === '1';
+        config.updateNoticeTitle = updateNoticeTitle;
+        config.updateNoticeBody = updateNoticeBody;
         await config.save();
-        await audit(req.user, 'actualizar_config', `Inscripción ${formatGs(enrollmentFee)}. Alias comunitario: ${communityMangoAlias || 'sin definir'}.`);
-        setFlash(req, 'success', 'Configuración guardada. El 50% del reintegro no se puede cambiar: es la regla de la fila.');
+        await audit(req.user, 'actualizar_config', `Inscripción ${formatGs(enrollmentFee)}. Registros ${config.registrationsOpen ? 'abiertos' : 'pausados'}. Aviso ${config.updateNoticeEnabled ? 'activo' : 'oculto'}.`);
+        setFlash(req, 'success', 'Configuración guardada.');
         res.redirect('/admin/configuracion');
     } catch (err) {
         if (err.expose) {
@@ -1787,6 +2056,16 @@ app.post('/admin/configuracion', requireAdmin, async (req, res, next) => {
         }
         next(err);
     }
+});
+
+app.get('/:slug', async (req, res, next) => {
+    try {
+        const slug = String(req.params.slug || '').toLowerCase();
+        if (!/^[a-z0-9]{3,40}$/.test(slug) || RESERVED_SLUGS.has(slug)) return next();
+        const person = await Beneficiary.findOne({ slug });
+        if (!person || !isMarketplaceVisible(person)) return next();
+        await renderDebt(req, res, person);
+    } catch (err) { next(err); }
 });
 
 app.use((req, res) => {
@@ -1827,6 +2106,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-    app, ready, mongoose, withDatabase, solidaritySplit, shuffle, ensureAdmin, ensureConfig, sessionStore,
+    app, ready, mongoose, withDatabase, solidaritySplit, shuffle, shuffleSeeded, ensureAdmin, ensureConfig, sessionStore,
     Admin, Beneficiary, Donation, Enrollment, Refund, FundMovement, Cancellation, SiteConfig, ensureCollections
 };

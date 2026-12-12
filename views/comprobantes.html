@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="static-page-container">
+        <h1>Comprobantes</h1>
+        <p>El comprobante es la foto de la transferencia. Se envía desde la publicación de la deuda, después de haber transferido al alias publicado.</p>
+        <h2>Estados</h2>
+        <ul>
+            <li><strong>Pendiente.</strong> Llegó y todavía no se revisó. No suma al total confirmado.</li>
+            <li><strong>Confirmado.</strong> Se verificó y ya forma parte del total confirmado de esa deuda.</li>
+            <li><strong>Rechazado.</strong> No suma. La foto no se publica.</li>
+        </ul>
+        <p>La foto del comprobante la ve la administración. No se muestra en la publicación ni en el historial público.</p>
+        <p>Si el mismo archivo ya fue enviado para esa deuda y sigue pendiente o confirmado, el sistema no lo registra de nuevo.</p>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

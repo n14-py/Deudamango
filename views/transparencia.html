@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><%- include('partials/head.html') %></head>
+<body>
+<%- include('partials/header.html') %>
+<main class="container">
+    <div class="static-page-container">
+        <h1>Transparencia</h1>
+        <p>DeudaMango es una iniciativa de difusión y conexión entre personas. No somos propietarios de las deudas publicadas ni una entidad financiera.</p>
+        <h2>Qué no pedimos</h2>
+        <ul>
+            <li>No pedimos cédula de identidad.</li>
+            <li>No pedimos contraseñas ni claves bancarias.</li>
+            <li>No pedimos acceso a cuentas ni datos bancarios privados.</li>
+            <li>No pedimos información que no haga falta para la publicación.</li>
+        </ul>
+        <h2>Qué se publica</h2>
+        <p>Se publica la información que la persona proporciona y autoriza para su campaña: el nombre o alias, el monto, el alias de pago y, si la comparte, una historia y una captura. Los aportes se hacen con esos datos de pago.</p>
+        <h2>Qué no afirmamos</h2>
+        <p>Publicar una deuda no significa que DeudaMango haya verificado esa deuda ni a la persona. El comprobante de un aporte sí se revisa antes de sumarlo al total confirmado. No hay una garantía de resultado.</p>
+        <p>No tenemos nada que ver con Mango. El nombre describe la iniciativa, no una empresa ni una billetera.</p>
+        <% if (showPublicStats) { %><p><a href="/estadisticas">Ver las cifras de la plataforma</a></p><% } %>
+        <p><a href="/preguntas">Preguntas frecuentes</a> · <a href="/responsabilidades">Responsabilidades</a></p>
+    </div>
+</main>
+<%- include('partials/footer.html') %>
+</body>
+</html>

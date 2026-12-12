@@ -3,104 +3,82 @@
 <head>
 <%- include('partials/head.html') %>
 </head>
-<body class="<%= debts.length ? 'has-sticky' : '' %>">
+<body>
 <%- include('partials/header.html') %>
 <main>
     <section class="hero-landing">
-        <p class="update-kicker">Actualización de la plataforma</p>
-        <h1 class="hero-title">Elegí a quién ayudar</h1>
-        <p class="hero-subtitle">Gracias a las más de 300 personas que confiaron y publicaron su deuda. Ahora podés donar a cualquier persona: no hay fila ni un orden fijo.</p>
+        <h1 class="hero-title">Una mano puede cambiarlo todo.</h1>
+        <p class="hero-subtitle">Conocé las historias, elegí a quién ayudar y colaborá directamente.</p>
         <div class="hero-buttons">
-            <a href="#buscador" class="btn btn-hero btn-hero-primary">Buscar por alias</a>
-            <a href="/publicar" class="btn btn-hero btn-hero-outline">Registros pausados</a>
+            <a href="#deudas" class="btn btn-hero btn-hero-primary">Ver las deudas</a>
         </div>
     </section>
 
     <div class="container">
-        <section class="update-banner">
-            <h2>Estamos trabajando y mejorando la plataforma</h2>
-            <p>Deuda Mango es una iniciativa grande y vamos a seguir mejorándola. Hasta nuevo aviso, no aceptamos nuevos deudores: hay más deudas que donaciones.</p>
-            <p class="mb-0">Lo que cambia ahora: todas las deudas están publicadas. Entrá a una, mirala como una publicación, copiá el enlace, compartilo o colaborá con el comprobante.</p>
-        </section>
-
-        <section class="disclaimer">
-            <strong>No tenemos nada que ver con Mango.</strong>
-            <p class="mb-0">No pedimos cédula, cuenta, clave ni ningún dato personal. Solo se publica la deuda. Quien quiera colaborar transfiere directo al alias que figura en esa publicación.</p>
-        </section>
-
-        <div class="stat-row mb-4">
-            <div class="mini-stat"><span class="small text-muted">Deudas publicadas</span><strong><%= publishedCount %></strong></div>
-            <div class="mini-stat"><span class="small text-muted">Total que deben</span><strong><%= formatGs(totalDebt) %></strong></div>
-            <div class="mini-stat"><span class="small text-muted">Ya confirmado</span><strong><%= formatGs(totalRaised) %></strong></div>
-            <div class="mini-stat"><span class="small text-muted">Falta cubrir</span><strong><%= formatGs(totalRemaining) %></strong></div>
-        </div>
-
         <section id="buscador" class="search-panel">
-            <form method="GET" action="/#buscador">
-                <label for="q">Buscá una deuda por alias o por nombre</label>
+            <form method="GET" action="/">
+                <label for="q">Buscar una deuda</label>
                 <div class="search-row">
-                    <input class="form-control" id="q" name="q" value="<%= query %>" placeholder="Por ejemplo, el alias de María" maxlength="40" autocomplete="off">
+                    <input class="form-control" id="q" name="q" value="<%= query %>" placeholder="Alias, nombre o enlace" maxlength="40" autocomplete="off">
                     <button class="btn btn-primary" type="submit">Buscar</button>
                 </div>
             </form>
             <% if (query) { %>
-                <p class="small text-muted mb-0">Resultados para «<%= query %>». Si es tu alias, entrá a la publicación y copiá el enlace.</p>
-            <% } else { %>
-                <p class="small text-muted mb-0">El orden cambia cada vez que entrás. Deslizá y elegí una deuda: no hay turno ni lista de espera.</p>
+                <p class="small text-muted mb-0"><%= resultCount === 1 ? '1 deuda' : resultCount + ' deudas' %></p>
             <% } %>
         </section>
 
-        <% if (!debts.length) { %>
-            <section class="beneficiary-card empty-market">
-                <h2><%= query ? 'No hay deudas con ese alias' : 'Todavía no hay deudas publicadas' %></h2>
-                <p class="text-muted mb-0"><%= query ? 'Probá con el alias completo, sin espacios de más.' : 'Cuando haya deudas visibles, van a aparecer acá para que cualquiera pueda entrar, compartir o colaborar.' %></p>
-            </section>
-        <% } else { %>
-            <div class="market-grid">
-                <% debts.forEach(function (person) { const progress = progressOf(person); %>
-                    <a class="market-card" href="/deuda/<%= person._id %>">
-                        <% if (person.referenceImagePublic && person.referenceImageUrl) { %>
-                            <img src="/referencia/<%= person._id %>" alt="Captura de la deuda de <%= person.displayName %>" loading="lazy">
-                        <% } else { %>
-                            <div class="reference-fallback">Sin captura pública</div>
+        <section id="deudas">
+            <% if (!debts.length) { %>
+                <div class="beneficiary-card empty-market">
+                    <h2><%= query ? 'No hay deudas con ese alias' : 'Todavía no hay deudas publicadas' %></h2>
+                    <p class="text-muted mb-0"><%= query ? 'Probá con el alias o el nombre completo.' : 'Cuando haya deudas visibles, van a aparecer acá.' %></p>
+                </div>
+            <% } else { %>
+                <div class="market-grid">
+                    <% debts.forEach(function (person) { %>
+                        <article class="market-card">
+                            <% if (person.referenceImagePublic && person.referenceImageUrl) { %>
+                                <img src="/referencia/<%= person._id %>" alt="Captura de la deuda de <%= person.displayName %>" loading="lazy">
+                            <% } else { %>
+                                <div class="reference-fallback">Sin captura pública</div>
+                            <% } %>
+                            <div class="market-card-body">
+                                <div class="market-card-top">
+                                    <strong><%= person.displayName %></strong>
+                                    <% if (person.status === 'completed') { %><span class="chip chip-green">Cerrada</span><% } %>
+                                </div>
+                                <span class="market-alias"><%= person.mangoAlias %></span>
+                                <% if (person.excerpt) { %><p class="market-excerpt mb-0"><%= person.excerpt %></p><% } %>
+                                <ul class="market-facts">
+                                    <li><span>Deuda</span><strong><%= formatGs(person.progress.goal) %></strong></li>
+                                    <li><span>Confirmado</span><strong><%= formatGs(person.progress.raised) %></strong></li>
+                                    <li><span>Pendiente</span><strong><%= formatGs(person.progress.remaining) %></strong></li>
+                                </ul>
+                                <div class="progress-bar-container" role="progressbar" aria-valuenow="<%= person.progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de <%= person.displayName %>">
+                                    <div class="progress-bar" style="width: <%= person.progress.pct %>%"></div>
+                                </div>
+                                <p class="market-amount mb-0"><%= person.progress.pct %>%</p>
+                                <a class="btn btn-primary" href="/<%= person.slug %>">Ver publicación</a>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+                <% if (totalPages > 1) { %>
+                    <nav class="pager" aria-label="Páginas">
+                        <% if (page > 1) { %>
+                            <a class="btn btn-secondary" href="/?<% if (query) { %>q=<%= encodeURIComponent(query) %>&<% } %>pagina=<%= page - 1 %>">Anterior</a>
                         <% } %>
-                        <div class="market-card-body">
-                            <div class="market-card-top">
-                                <strong><%= person.displayName %></strong>
-                                <% if (person.status === 'completed') { %><span class="chip chip-green">Cerrada</span><% } %>
-                            </div>
-                            <span class="market-alias"><%= person.mangoAlias %></span>
-                            <div class="progress-bar-container" role="progressbar" aria-valuenow="<%= progress.pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de <%= person.displayName %>">
-                                <div class="progress-bar" style="width: <%= progress.pct %>%"></div>
-                            </div>
-                            <p class="market-amount mb-0"><%= formatGs(progress.raised) %> de <%= formatGs(progress.goal) %></p>
-                        </div>
-                    </a>
-                <% }) %>
-            </div>
-        <% } %>
-
-        <% if (recentDonations.length) { %>
-            <h2 class="section-title">Aportes confirmados</h2>
-            <div class="history-list">
-                <% recentDonations.forEach(function (item) { %>
-                    <article class="history-card">
-                        <strong><%= formatGs(item.amount) %></strong>
-                        <span class="text-muted"> · <%= item.donorLabel %></span>
-                        <% if (item.firstName) { %><span class="chip"><%= item.firstName %></span><% } %>
-                        <div class="small text-muted"><%= formatDate(item.createdAt) %></div>
-                        <% if (item.message) { %><p class="donation-comment"><%= item.message %></p><% } %>
-                    </article>
-                <% }) %>
-            </div>
-        <% } %>
+                        <span class="small text-muted">Página <%= page %> de <%= totalPages %></span>
+                        <% if (page < totalPages) { %>
+                            <a class="btn btn-secondary" href="/?<% if (query) { %>q=<%= encodeURIComponent(query) %>&<% } %>pagina=<%= page + 1 %>">Siguiente</a>
+                        <% } %>
+                    </nav>
+                <% } %>
+            <% } %>
+        </section>
     </div>
 </main>
-<% if (debts.length) { %>
-<div class="mobile-sticky-cta">
-    <a href="#buscador" class="btn btn-primary">Buscar una deuda</a>
-</div>
-<% } %>
 <%- include('partials/footer.html') %>
 </body>
 </html>

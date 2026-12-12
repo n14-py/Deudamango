@@ -2,25 +2,30 @@
     <div class="footer-container">
         <div class="footer-section about">
             <h3 class="footer-title"><i class="fas fa-seedling"></i> Deuda Mango</h3>
-            <p>Un marketplace de deudas. Elegís a quién ayudar, sin fila y sin cuenta. No tenemos nada que ver con Mango y no pedimos cédula ni datos de una cuenta.</p>
+            <p>Elegí a quién ayudar. Cada deuda tiene su propia publicación.</p>
         </div>
         <div class="footer-section links">
             <h4 class="footer-title">Navegación</h4>
             <ul>
                 <li><a href="/">Deudas</a></li>
-                <li><a href="/como-funciona">Cómo funciona</a></li>
+                <li><a href="/#buscador">Buscar</a></li>
                 <li><a href="/historial">Historial</a></li>
-                <li><a href="/condiciones">Condiciones</a></li>
-                <li><a href="/confianza">Confianza</a></li>
-                <li><a href="/preguntas">Preguntas</a></li>
-                <li><a href="/privacidad">Privacidad</a></li>
-                <li><a href="/publicar">Registros pausados</a></li>
+                <li><a href="/como-funciona">Cómo funciona</a></li>
+                <li><a href="/publicar">Registros</a></li>
             </ul>
         </div>
         <div class="footer-section contact">
-            <h4 class="footer-title">Ahora</h4>
-            <p>Por el momento no aceptamos nuevos deudores. Las deudas ya publicadas se pueden ver, compartir y apoyar.</p>
-            <a class="btn btn-primary" href="/#buscador">Buscar por alias</a>
+            <h4 class="footer-title">Información</h4>
+            <ul>
+                <li><a href="/transparencia">Transparencia</a></li>
+                <% if (showPublicStats) { %><li><a href="/estadisticas">Estadísticas</a></li><% } %>
+                <li><a href="/preguntas">Preguntas</a></li>
+                <li><a href="/condiciones">Términos</a></li>
+                <li><a href="/privacidad">Privacidad</a></li>
+                <li><a href="/donaciones">Donaciones</a></li>
+                <li><a href="/comprobantes">Comprobantes</a></li>
+                <li><a href="/responsabilidades">Responsabilidades</a></li>
+            </ul>
             <p class="small" style="margin-top:1rem;"><a href="/admin/login">Administración</a></p>
         </div>
     </div>
